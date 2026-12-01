@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'CloudXBidMachineAdapter'
-  s.version          = '4.0.0.0'
+  s.version          = '4.0.0.1'
   s.summary          = 'CloudX BidMachine Adapter - Static Framework'
   s.description      = 'BidMachine server-bidding adapter for CloudX iOS SDK - binary distribution. Supports Banner, MREC, Interstitial, and Rewarded ad formats.'
   s.homepage         = 'https://github.com/cloudx-io/cloudx-ios'
@@ -11,7 +11,7 @@ Pod::Spec.new do |s|
   s.ios.deployment_target = '15.0'
   s.vendored_frameworks = 'adapter-bidmachine/CloudXBidMachineAdapter.xcframework'
 
-  s.dependency 'CloudXCore', '>= 3.11.0'
+  s.dependency 'CloudXCore', '>= 3.12.0'
   s.dependency 'BidMachine', '= 4.0.0'
 
   s.frameworks = ['Foundation', 'UIKit']
