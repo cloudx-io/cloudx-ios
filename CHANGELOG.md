@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## BIGO Ads adapter 6.2.0.0 - 2026-11-24
+## BIGO Ads adapter 6.2.0.0 - 2026-12-01
 
 Install: `pod 'CloudXBigoAdapter', '~> 6.2.0.0'`
 
@@ -22,6 +22,91 @@ Install: `pod 'CloudXBigoAdapter', '~> 6.2.0.0'`
 ### Fixed
 
 - **App Store upload** — The framework now reports a version App Store validation accepts.
+
+---
+
+## Digital Turbine adapter 8.5.1.1 - 2026-12-01
+
+Install: `pod 'CloudXDigitalTurbineAdapter', '~> 8.5.1.1'`
+
+### Fixed
+
+- **Initialization alongside another mediation SDK** — Initialization now completes when another mediation SDK starts Digital Turbine at the same time. Digital Turbine traffic is always reported as CloudX mediation.
+- **GDPR consent** — Digital Turbine now receives the consent from your CMP, or the consent you set with `setHasUserConsent:`.
+- **Ad expiry** — An ad that Digital Turbine expires before you show it is now reported as expired right away. `CloudXCore >= 3.5.0` is unchanged.
+
+---
+
+## Digital Turbine adapter 8.4.10.2 - 2026-12-01
+
+### Fixed
+
+- **Compatibility line (Digital Turbine SDK 8.4.10)**: Install `pod 'CloudXDigitalTurbineAdapter', '8.4.10.2'`; requires `CloudXCore >= 3.5.0`. Initialization now completes when another mediation SDK starts Digital Turbine at the same time.
+
+---
+
+## Digital Turbine adapter 8.4.8.1 - 2026-12-01
+
+### Fixed
+
+- **Compatibility line (Digital Turbine SDK 8.4.8)**: Install `pod 'CloudXDigitalTurbineAdapter', '8.4.8.1'`; requires `CloudXCore >= 3.5.0`. Initialization now completes when another mediation SDK starts Digital Turbine at the same time.
+
+---
+
+## Digital Turbine adapter 8.4.7.1 - 2026-12-01
+
+### Fixed
+
+- **Compatibility line (Digital Turbine SDK 8.4.7)**: Install `pod 'CloudXDigitalTurbineAdapter', '8.4.7.1'`; requires `CloudXCore >= 3.5.0`. Initialization now completes when another mediation SDK starts Digital Turbine at the same time.
+
+---
+
+## Digital Turbine adapter 8.4.6.1 - 2026-12-01
+
+### Fixed
+
+- **Compatibility line (Digital Turbine SDK 8.4.6)**: Install `pod 'CloudXDigitalTurbineAdapter', '8.4.6.1'`; requires `CloudXCore >= 3.5.0`. Initialization now completes when another mediation SDK starts Digital Turbine at the same time.
+
+---
+
+## BidMachine adapter 4.0.0.1 - 2026-12-01
+
+Install: `pod 'CloudXBidMachineAdapter', '~> 4.0.0.1'`
+
+### Changed
+
+- Requires CloudXCore 3.12.0 or newer. Older cores can send a BidMachine bid token collected for another ad format.
+
+---
+
+## BidMachine adapter 3.8.2.1 - 2026-12-01
+
+### Changed
+
+- **Compatibility line (BidMachine SDK 3.8.2)**: Install `pod 'CloudXBidMachineAdapter', '3.8.2.1'`; requires `CloudXCore >= 3.12.0`. Older cores can send a bid token collected for another ad format.
+
+---
+
+## BidMachine adapter 4.0.0.0 - 2026-11-25
+
+Install: `pod 'CloudXBidMachineAdapter', '~> 4.0.0.0'`
+
+### Changed
+
+- **BidMachine SDK 4.0.0**: Certified with BidMachine SDK 4.0.0, which requires iOS 15.0. `CloudXCore >= 3.11.0` is unchanged.
+- **Do-not-sell**: `setDoNotSell:@YES` now sets BidMachine's `nonPersonalized` flag, because SDK 4.0 removed its US Privacy setter. BidMachine still reads the US Privacy and GPP strings your consent management platform stores.
+- **AppHarbr**: AppHarbr 1.38.3 does not yet analyze BidMachine SDK 4.0 ads, so they show unscreened. If you rely on AppHarbr screening for BidMachine, stay on adapter 3.8.2.0.
+
+---
+
+## Moloco adapter 4.13.0.0 - 2026-11-24
+
+Install: `pod 'CloudXMolocoAdapter', '~> 4.13.0.0'`
+
+### Changed
+
+- **Certified with Moloco SDK 4.13.0** — Updates MolocoSDKiOS from 4.11.1 to 4.13.0. Native image ads now show Moloco's media view, which includes Moloco's ad badge. `CloudXCore >= 3.5.0` is unchanged.
+- **Custom native layouts** — For Moloco ads, `mainImage` is now `nil`. Show the ad's `mediaView` instead, and keep its bottom-left corner clear for Moloco's badge.
 
 ---
 
