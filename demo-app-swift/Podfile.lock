@@ -11,9 +11,9 @@ PODS:
   - BidMachine/Static (4.0.0):
     - OMSDK_Bidmachine/Static (= 1.6.11)
   - BigoADS (6.1.0)
-  - CloudXBidMachineAdapter (4.0.0.0):
+  - CloudXBidMachineAdapter (4.0.0.1):
     - BidMachine (= 4.0.0)
-    - CloudXCore (>= 3.11.0)
+    - CloudXCore (>= 3.12.0)
   - CloudXBigoAdapter (6.1.0.0):
     - BigoADS (= 6.1.0)
     - CloudXCore (>= 3.9.0)
@@ -136,7 +136,7 @@ PODS:
   - VungleAds (7.7.8)
 
 DEPENDENCIES:
-  - CloudXBidMachineAdapter (~> 4.0.0.0)
+  - CloudXBidMachineAdapter (~> 4.0.0.1)
   - CloudXBigoAdapter (~> 6.1.0.0)
   - CloudXCore (from `../core/CloudXCore.podspec`)
   - CloudXDigitalTurbineAdapter (~> 8.5.1.0)
@@ -198,7 +198,7 @@ SPEC CHECKSUMS:
   Ads-Global: 4d99872117c52015b26f8953e76ab5b1bdcc9659
   BidMachine: de24b743d1a1c85f3b2ca064643634b2a07b0c60
   BigoADS: 77e52c0881e33b1edd4893c40c7c0d118f06d88c
-  CloudXBidMachineAdapter: 926babb35bfa15a95af0e72c4a8f996995d194ca
+  CloudXBidMachineAdapter: bdff9ec108f83051a92bcea48cc02fc8e77f0037
   CloudXBigoAdapter: 3c1037e4ece5b21c1dda15f622d0abcfc78540b8
   CloudXCore: c529d91260ce0c7cb957234f26efd145d182b2a8
   CloudXDigitalTurbineAdapter: ac8212515cb4c9c75dbe9c91f7d2a5b7f58cc353
@@ -230,6 +230,6 @@ SPEC CHECKSUMS:
   UnityCoherenceLib: 9f7a49d0b53897b6627ad2ecf3b8369d015c66f4
   VungleAds: b35408054cb252a1c1df22cedbd0275ed116d79e
 
-PODFILE CHECKSUM: a7a4a7e86a2cc62a81aed3fdadba031ef45e19a8
+PODFILE CHECKSUM: 35703595de4dd05ba70481fb0c9c20915f189c2a
 
 COCOAPODS: 1.17.0
