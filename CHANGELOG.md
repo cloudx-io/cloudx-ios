@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Digital Turbine adapter 8.4.7.1 - 2026-12-01
+
+### Fixed
+
+- **Compatibility line (Digital Turbine SDK 8.4.7)**: Install `pod 'CloudXDigitalTurbineAdapter', '8.4.7.1'`; requires `CloudXCore >= 3.5.0`. Initialization now completes when another mediation SDK starts Digital Turbine at the same time.
+
+---
+
 ## Digital Turbine adapter 8.4.6.1 - 2026-12-01
 
 ### Fixed
