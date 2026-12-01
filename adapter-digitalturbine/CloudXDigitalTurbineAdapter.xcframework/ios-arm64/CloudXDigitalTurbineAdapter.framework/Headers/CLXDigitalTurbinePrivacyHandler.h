@@ -19,9 +19,10 @@ NS_ASSUME_NONNULL_BEGIN
  *
  * The partner SDK auto-reads IAB TCF v2 and GPP from `NSUserDefaults`,
  * but does NOT auto-read the legacy `IABUSPrivacy_String`. CCPA must
- * therefore always be pushed explicitly. GDPR is also always-pushed
- * (set on non-nil, clear on nil) to prevent stale in-memory state from
- * surviving CMP changes within a session.
+ * therefore always be pushed explicitly. The GDPR boolean is DT's own consent
+ * as resolved by the server at init, else the publisher's manual value; with
+ * neither, a value this handler wrote is cleared and the SDK's own TCF read
+ * becomes authoritative.
  */
 @interface CLXDigitalTurbinePrivacyHandler : CLXAdapterPrivacyHandler
 @end

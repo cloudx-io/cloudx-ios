@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Digital Turbine adapter 8.5.1.1 - 2026-12-01
+
+Install: `pod 'CloudXDigitalTurbineAdapter', '~> 8.5.1.1'`
+
+### Fixed
+
+- **Initialization alongside another mediation SDK** — Initialization now completes when another mediation SDK starts Digital Turbine at the same time. Digital Turbine traffic is always reported as CloudX mediation.
+- **GDPR consent** — Digital Turbine now receives the consent from your CMP, or the consent you set with `setHasUserConsent:`.
+- **Ad expiry** — An ad that Digital Turbine expires before you show it is now reported as expired right away. `CloudXCore >= 3.5.0` is unchanged.
+
+---
+
 ## Digital Turbine adapter 8.4.10.2 - 2026-12-01
 
 ### Fixed
