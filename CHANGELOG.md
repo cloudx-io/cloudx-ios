@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## BidMachine adapter 4.0.0.1 - 2026-12-01
+
+Install: `pod 'CloudXBidMachineAdapter', '~> 4.0.0.1'`
+
+### Changed
+
+- Requires CloudXCore 3.12.0 or newer. Older cores can send a BidMachine bid token collected for another ad format.
+
+---
+
 ## BidMachine adapter 4.0.0.0 - 2026-11-25
 
 Install: `pod 'CloudXBidMachineAdapter', '~> 4.0.0.0'`
