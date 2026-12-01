@@ -18,7 +18,7 @@ PODS:
     - BigoADS (= 6.1.0)
     - CloudXCore (>= 3.9.0)
   - CloudXCore (3.14.0-beta.1)
-  - CloudXDigitalTurbineAdapter (8.5.1.0):
+  - CloudXDigitalTurbineAdapter (8.5.1.1):
     - CloudXCore (>= 3.5.0)
     - Fyber_Marketplace_SDK (= 8.5.1)
   - CloudXGoogleWaterfallAdapter (13.11.0.0):
@@ -139,7 +139,7 @@ DEPENDENCIES:
   - CloudXBidMachineAdapter (~> 4.0.0.1)
   - CloudXBigoAdapter (~> 6.1.0.0)
   - CloudXCore (from `../core/CloudXCore.podspec`)
-  - CloudXDigitalTurbineAdapter (~> 8.5.1.0)
+  - CloudXDigitalTurbineAdapter (~> 8.5.1.1)
   - CloudXGoogleWaterfallAdapter (~> 13.11.0.0)
   - CloudXInMobiAdapter (~> 11.4.1.1)
   - CloudXMagniteAdapterV2 (~> 1.0.6.0)
@@ -201,7 +201,7 @@ SPEC CHECKSUMS:
   CloudXBidMachineAdapter: bdff9ec108f83051a92bcea48cc02fc8e77f0037
   CloudXBigoAdapter: 3c1037e4ece5b21c1dda15f622d0abcfc78540b8
   CloudXCore: c529d91260ce0c7cb957234f26efd145d182b2a8
-  CloudXDigitalTurbineAdapter: ac8212515cb4c9c75dbe9c91f7d2a5b7f58cc353
+  CloudXDigitalTurbineAdapter: 808b4c5bc7faacdda8b8678be5085c58fe7ac56b
   CloudXGoogleWaterfallAdapter: 635685e0b2712f7c12da2a5a5b69d2e2ad3bce55
   CloudXInMobiAdapter: 24eb5d17272ed43f428eaaf8e4b21be8b69e6451
   CloudXMagniteAdapterV2: 1b37e7ca7ca01d2ea153e2848a64a50dc0a532e8
@@ -230,6 +230,6 @@ SPEC CHECKSUMS:
   UnityCoherenceLib: 9f7a49d0b53897b6627ad2ecf3b8369d015c66f4
   VungleAds: b35408054cb252a1c1df22cedbd0275ed116d79e
 
-PODFILE CHECKSUM: 35703595de4dd05ba70481fb0c9c20915f189c2a
+PODFILE CHECKSUM: 238b76dc0b2b323fe487fcf0e2455b3f9ca5c17d
 
 COCOAPODS: 1.17.0
