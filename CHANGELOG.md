@@ -17,6 +17,14 @@ Install: `pod 'CloudXBidMachineAdapter', '~> 4.0.0.1'`
 
 ---
 
+## BidMachine adapter 3.8.2.1 - 2026-12-01
+
+### Changed
+
+- **Compatibility line (BidMachine SDK 3.8.2)**: Install `pod 'CloudXBidMachineAdapter', '3.8.2.1'`; requires `CloudXCore >= 3.12.0`. Older cores can send a bid token collected for another ad format.
+
+---
+
 ## BidMachine adapter 4.0.0.0 - 2026-11-25
 
 Install: `pod 'CloudXBidMachineAdapter', '~> 4.0.0.0'`
