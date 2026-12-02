@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## Digital Turbine adapter 8.5.1.2 - 2026-12-01
+## Digital Turbine adapter 8.5.1.2 - 2026-12-02
 
 Install: `pod 'CloudXDigitalTurbineAdapter', '~> 8.5.1.2'`
 
