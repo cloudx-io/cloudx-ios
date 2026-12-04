@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## AppHarbr connector 1.39.0.0 - 2026-12-04
 
-Install: `pod 'CloudXAppHarbrConnector', '~> 1.39.0.0'`
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-connector-appharbr` at `1390000.0.0`. CocoaPods stays on 1.38.3.0, because CocoaPods trunk no longer accepts new versions.
 
 ### Changed
 
@@ -24,7 +24,7 @@ Install: `pod 'CloudXAppHarbrConnector', '~> 1.39.0.0'`
 
 ## Mintegral adapter 8.1.7.2 - 2026-12-04
 
-Install: `pod 'CloudXMintegralAdapter', '~> 8.1.7.2'`
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-mintegral` at `8010702.0.0`. CocoaPods stays on 8.1.7.1, because CocoaPods trunk no longer accepts new versions.
 
 ### Fixed
 
