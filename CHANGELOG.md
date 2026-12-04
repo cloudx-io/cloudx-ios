@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## AppHarbr connector 1.39.0.0 - 2026-12-04
+
+Install: `pod 'CloudXAppHarbrConnector', '~> 1.39.0.0'`
+
+### Changed
+
+- **AppHarbr SDK 1.39.0** — Requires `AppHarbrSDK >= 1.39.0` (was 1.38.3). `CloudXCore >= 3.11.0` is unchanged.
+
+### Fixed
+
+- **Mintegral native ads** — AppHarbr analyzes Mintegral native ads with Mintegral adapter 8.1.7.2 or newer. Before, they were shown unanalyzed.
+- **Creative ID** — AppHarbr receives the creative ID of the winning bid. Before, it received the campaign ID.
+
+---
+
+## Mintegral adapter 8.1.7.2 - 2026-12-04
+
+Install: `pod 'CloudXMintegralAdapter', '~> 8.1.7.2'`
+
+### Fixed
+
+- **Ad-quality analysis of native ads** — With AppHarbr connector 1.39.0.0 or newer, AppHarbr analyzes Mintegral native ads. Before, they were shown unanalyzed. `CloudXCore >= 3.5.0` is unchanged.
+
+---
+
 ## Digital Turbine adapter 8.5.1.2 - 2026-12-02
 
 Install: `pod 'CloudXDigitalTurbineAdapter', '~> 8.5.1.2'`
