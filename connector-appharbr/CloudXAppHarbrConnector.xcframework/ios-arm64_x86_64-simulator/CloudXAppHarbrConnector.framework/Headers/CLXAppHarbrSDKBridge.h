@@ -34,7 +34,7 @@ typedef NS_ENUM(NSInteger, CLXAppHarbrAdFormat) {
 
 /**
  * AppHarbr ad-network SDK, mirrored case-by-case from @c AdSdk in the
- * AppHarbr swiftinterface (unchanged from 1.37.0 through 1.38.3) so the production
+ * AppHarbr swiftinterface (unchanged from 1.37.0 through 1.39.0) so the production
  * bridge can convert with a plain cast. @c cloudX identifies CloudX as both the
  * mediation layer (at init) and, for CloudX's own rendered inventory, the ad network;
  * it exists from AppHarbr 1.37.0, so no supported AppHarbr lacks it. The
@@ -111,6 +111,8 @@ typedef void (^CLXAppHarbrAnalysisCallback)(CLXAppHarbrAnalysisResult result,
  * Begin ad analysis. The bridge retains its own delegate for the lifetime of the
  * analysis (AppHarbr may hold it weakly) and invokes @c callback for each analysis
  * outcome AppHarbr emits.
+ *
+ * @c mediationCreativeId and @c adNetworkCreativeId both carry the bid's creative id (crid).
  */
 - (void)analyzeAdWithAdObject:(NSObject *)adObject
                         format:(CLXAppHarbrAdFormat)format
