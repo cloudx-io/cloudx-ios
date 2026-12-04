@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Digital Turbine adapter 8.5.1.2 - 2026-12-02
+
+Install: `pod 'CloudXDigitalTurbineAdapter', '~> 8.5.1.2'`
+
+### Fixed
+
+- **Native ads** — Digital Turbine native, native banner and native MREC ads now load and show. Adapter releases from 8.4.6.0 did not include native support. `CloudXCore >= 3.5.0` is unchanged.
+
+### Removed
+
+- **`CLXDigitalTurbineNativeCompat.h`** — This header and its `CLX_DT_NATIVE_AVAILABLE` macro are removed. They were a build switch, not integration API, and `CloudXDigitalTurbineAdapter.h` never imported them.
+
+---
+
 ## BIGO Ads adapter 6.2.0.0 - 2026-12-01
 
 Install: `pod 'CloudXBigoAdapter', '~> 6.2.0.0'`
