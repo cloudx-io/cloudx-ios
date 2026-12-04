@@ -32,7 +32,7 @@ Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-p
 
 ---
 
-## Digital Turbine adapter 8.5.1.2 - 2026-12-02
+## Digital Turbine adapter 8.5.1.2 - 2026-12-04
 
 Install: `pod 'CloudXDigitalTurbineAdapter', '~> 8.5.1.2'`
 
