@@ -34,7 +34,7 @@ Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-p
 
 ## Digital Turbine adapter 8.5.1.2 - 2026-12-04
 
-Install: `pod 'CloudXDigitalTurbineAdapter', '~> 8.5.1.2'`
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-digitalturbine` at `8050102.0.0`. CocoaPods stays on 8.5.1.1, because CocoaPods trunk no longer accepts new versions.
 
 ### Fixed
 
