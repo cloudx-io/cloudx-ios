@@ -32,7 +32,7 @@ Install: `pod 'CloudXMintegralAdapter', '~> 8.1.7.2'`
 
 ---
 
-## Digital Turbine adapter 8.5.1.2 - 2026-12-02
+## Digital Turbine adapter 8.5.1.2 - 2026-12-04
 
 Install: `pod 'CloudXDigitalTurbineAdapter', '~> 8.5.1.2'`
 
