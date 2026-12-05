@@ -10,14 +10,14 @@ PODS:
     - BidMachine/Static (= 4.0.0)
   - BidMachine/Static (4.0.0):
     - OMSDK_Bidmachine/Static (= 1.6.11)
-  - BigoADS (6.1.0)
+  - BigoADS (6.2.0)
   - CloudXBidMachineAdapter (4.0.0.1):
     - BidMachine (= 4.0.0)
     - CloudXCore (>= 3.12.0)
-  - CloudXBigoAdapter (6.1.0.0):
-    - BigoADS (= 6.1.0)
+  - CloudXBigoAdapter (6.2.0.0):
+    - BigoADS (= 6.2.0)
     - CloudXCore (>= 3.9.0)
-  - CloudXCore (3.14.0-beta.1)
+  - CloudXCore (3.14.0)
   - CloudXDigitalTurbineAdapter (8.5.1.1):
     - CloudXCore (>= 3.5.0)
     - Fyber_Marketplace_SDK (= 8.5.1)
@@ -137,7 +137,7 @@ PODS:
 
 DEPENDENCIES:
   - CloudXBidMachineAdapter (~> 4.0.0.1)
-  - CloudXBigoAdapter (~> 6.1.0.0)
+  - CloudXBigoAdapter (~> 6.2.0.0)
   - CloudXCore (from `../core/CloudXCore.podspec`)
   - CloudXDigitalTurbineAdapter (~> 8.5.1.1)
   - CloudXGoogleWaterfallAdapter (~> 13.11.0.0)
@@ -197,10 +197,10 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   Ads-Global: 4d99872117c52015b26f8953e76ab5b1bdcc9659
   BidMachine: de24b743d1a1c85f3b2ca064643634b2a07b0c60
-  BigoADS: 77e52c0881e33b1edd4893c40c7c0d118f06d88c
+  BigoADS: d2d5da07d0793c0d818956d7155efec40cf69576
   CloudXBidMachineAdapter: bdff9ec108f83051a92bcea48cc02fc8e77f0037
-  CloudXBigoAdapter: 3c1037e4ece5b21c1dda15f622d0abcfc78540b8
-  CloudXCore: c529d91260ce0c7cb957234f26efd145d182b2a8
+  CloudXBigoAdapter: 5b636194094dc80a4a4b198b47cc39a531c32656
+  CloudXCore: e8c5d163975271608124867e7cf28a9104883d35
   CloudXDigitalTurbineAdapter: 808b4c5bc7faacdda8b8678be5085c58fe7ac56b
   CloudXGoogleWaterfallAdapter: 635685e0b2712f7c12da2a5a5b69d2e2ad3bce55
   CloudXInMobiAdapter: 24eb5d17272ed43f428eaaf8e4b21be8b69e6451
@@ -230,6 +230,6 @@ SPEC CHECKSUMS:
   UnityCoherenceLib: 9f7a49d0b53897b6627ad2ecf3b8369d015c66f4
   VungleAds: b35408054cb252a1c1df22cedbd0275ed116d79e
 
-PODFILE CHECKSUM: 238b76dc0b2b323fe487fcf0e2455b3f9ca5c17d
+PODFILE CHECKSUM: 346f80bc2bc15ef739ffd0d9c20fed1982958162
 
 COCOAPODS: 1.17.0
