@@ -13,7 +13,7 @@ Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-p
 
 ### Added
 
-- **LevelPlay in the Orchestrator** — The first iOS LevelPlay mediator release, with LevelPlay SDK 9.8.0.0. Requires `CloudXCore >= 3.14.0`.
+- **LevelPlay in the Orchestrator** — The first iOS LevelPlay mediator release, with LevelPlay SDK 9.8.0.0. Requires `CloudXCore >= 3.14.0` and Xcode 26 or later.
 
 ---
 
