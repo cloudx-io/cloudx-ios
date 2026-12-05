@@ -1,0 +1,5 @@
+framework module CloudXTopOnMediator {
+    umbrella header "CloudXTopOnMediator.h"
+    export *
+    module * { export * }
+}
