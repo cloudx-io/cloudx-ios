@@ -40,6 +40,13 @@ CLX_PUBLIC
 @property (nonatomic, copy, readonly) NSString *platformName;
 
 /**
+ * @brief Multiplier used to compare this bid with other candidates in arbitration and local fallback.
+ * The original price and reported revenue are preserved. Values range from 0.01 to 5.00 in
+ * increments of 0.01. The default is 1.00. Invalid values also use 1.00.
+ */
+@property (nonatomic, readonly) double pricingCoefficient;
+
+/**
  * Optional platform-specific metadata.
  */
 @property (nonatomic, copy, readonly) NSDictionary<NSString *, NSString *> *extras;
@@ -52,6 +59,15 @@ CLX_PUBLIC
  * validates CloudX bid data server-side.
  */
 + (instancetype)cloudXBidWithAd:(CLXAd *)ad NS_SWIFT_NAME(cloudX(ad:));
+
+/**
+ * @brief Creates a CloudX bid with an explicit comparison multiplier.
+ * @param ad Loaded CloudX ad.
+ * @param pricingCoefficient Comparison multiplier in hundredths from 0.01 to 5.00. Invalid values use 1.00.
+ * @return The bid candidate for arbitration.
+ */
++ (instancetype)cloudXBidWithAd:(CLXAd *)ad pricingCoefficient:(double)pricingCoefficient
+    NS_SWIFT_NAME(cloudX(ad:pricingCoefficient:));
 
 /**
  * Creates a LevelPlay bid candidate.
@@ -67,6 +83,22 @@ CLX_PUBLIC
                                   precision:(NSString *)precision
                                      extras:(nullable NSDictionary<NSString *, NSString *> *)extras
     NS_SWIFT_NAME(levelPlay(networkName:revenue:precision:extras:));
+
+/**
+ * @brief Creates a LevelPlay bid with an explicit comparison multiplier.
+ * @param networkName Winning ad network name.
+ * @param revenue LevelPlay revenue in USD per impression.
+ * @param precision Revenue precision reported by the platform.
+ * @param pricingCoefficient Comparison multiplier in hundredths from 0.01 to 5.00. Invalid values use 1.00.
+ * @param extras Optional platform metadata.
+ * @return The bid candidate for arbitration.
+ */
++ (instancetype)levelPlayBidWithNetworkName:(NSString *)networkName
+                                    revenue:(double)revenue
+                                  precision:(NSString *)precision
+                         pricingCoefficient:(double)pricingCoefficient
+                                     extras:(nullable NSDictionary<NSString *, NSString *> *)extras
+    NS_SWIFT_NAME(levelPlay(networkName:revenue:precision:pricingCoefficient:extras:));
 
 /**
  * Creates a LevelPlay bid candidate with no extras.
@@ -89,6 +121,20 @@ CLX_PUBLIC
                          partnerName:(nullable NSString *)partnerName
                               extras:(nullable NSDictionary<NSString *, NSString *> *)extras
     NS_SWIFT_NAME(pubMatic(price:partnerName:extras:));
+
+/**
+ * @brief Creates a PubMatic bid with an explicit comparison multiplier.
+ * @param price PubMatic price in USD per thousand impressions.
+ * @param partnerName Partner reported by PubMatic, if available.
+ * @param pricingCoefficient Comparison multiplier in hundredths from 0.01 to 5.00. Invalid values use 1.00.
+ * @param extras Optional platform metadata.
+ * @return The bid candidate for arbitration.
+ */
++ (instancetype)pubMaticBidWithPrice:(double)price
+                         partnerName:(nullable NSString *)partnerName
+                  pricingCoefficient:(double)pricingCoefficient
+                              extras:(nullable NSDictionary<NSString *, NSString *> *)extras
+    NS_SWIFT_NAME(pubMatic(price:partnerName:pricingCoefficient:extras:));
 
 /**
  * Creates a PubMatic bid candidate with no partner name or extras.
@@ -117,6 +163,22 @@ CLX_PUBLIC
     NS_SWIFT_NAME(adMob(adUnitId:networkName:manualRevenuePerImpressionUSD:extras:));
 
 /**
+ * @brief Creates an AdMob bid with an explicit comparison multiplier.
+ * @param adUnitId Ad unit ID that the bid would fill.
+ * @param networkName Winning ad network name.
+ * @param manualRevenuePerImpressionUSD Optional publisher price in USD per impression.
+ * @param pricingCoefficient Comparison multiplier in hundredths from 0.01 to 5.00. Invalid values use 1.00.
+ * @param extras Optional platform metadata.
+ * @return The bid candidate for arbitration.
+ */
++ (instancetype)adMobBidWithAdUnitId:(NSString *)adUnitId
+                         networkName:(nullable NSString *)networkName
+       manualRevenuePerImpressionUSD:(nullable NSNumber *)manualRevenuePerImpressionUSD
+                  pricingCoefficient:(double)pricingCoefficient
+                              extras:(nullable NSDictionary<NSString *, NSString *> *)extras
+    NS_SWIFT_NAME(adMob(adUnitId:networkName:manualRevenuePerImpressionUSD:pricingCoefficient:extras:));
+
+/**
  * Creates an AdMob bid candidate priced from previously reported revenue for this ad unit.
  */
 + (instancetype)adMobBidWithAdUnitId:(NSString *)adUnitId
@@ -142,6 +204,22 @@ CLX_PUBLIC
      manualRevenuePerImpressionUSD:(nullable NSNumber *)manualRevenuePerImpressionUSD
                             extras:(nullable NSDictionary<NSString *, NSString *> *)extras
     NS_SWIFT_NAME(gam(adUnitId:networkName:manualRevenuePerImpressionUSD:extras:));
+
+/**
+ * @brief Creates a Google Ad Manager bid with an explicit comparison multiplier.
+ * @param adUnitId Ad unit ID that the bid would fill.
+ * @param networkName Winning ad network name.
+ * @param manualRevenuePerImpressionUSD Optional publisher price in USD per impression.
+ * @param pricingCoefficient Comparison multiplier in hundredths from 0.01 to 5.00. Invalid values use 1.00.
+ * @param extras Optional platform metadata.
+ * @return The bid candidate for arbitration.
+ */
++ (instancetype)gamBidWithAdUnitId:(NSString *)adUnitId
+                       networkName:(nullable NSString *)networkName
+     manualRevenuePerImpressionUSD:(nullable NSNumber *)manualRevenuePerImpressionUSD
+                pricingCoefficient:(double)pricingCoefficient
+                            extras:(nullable NSDictionary<NSString *, NSString *> *)extras
+    NS_SWIFT_NAME(gam(adUnitId:networkName:manualRevenuePerImpressionUSD:pricingCoefficient:extras:));
 
 /**
  * @brief Creates a Google Ad Manager bid candidate priced from previously reported revenue
@@ -172,6 +250,24 @@ CLX_PUBLIC
                                 precision:(CLXArbiterPrecision *)precision
                                     extras:(nullable NSDictionary<NSString *, NSString *> *)extras
     NS_SWIFT_NAME(custom(platformName:networkName:revenuePerImpressionUSD:precision:extras:));
+
+/**
+ * @brief Creates a custom bid with an explicit comparison multiplier.
+ * @param platformName Name of the mediation platform.
+ * @param networkName Winning ad network name.
+ * @param revenuePerImpressionUSD Platform revenue in USD per impression.
+ * @param precision Revenue precision reported by the platform.
+ * @param pricingCoefficient Comparison multiplier in hundredths from 0.01 to 5.00. Invalid values use 1.00.
+ * @param extras Optional platform metadata.
+ * @return The bid candidate for arbitration.
+ */
++ (instancetype)customBidWithPlatformName:(NSString *)platformName
+                              networkName:(NSString *)networkName
+                  revenuePerImpressionUSD:(double)revenuePerImpressionUSD
+                                precision:(CLXArbiterPrecision *)precision
+                        pricingCoefficient:(double)pricingCoefficient
+                                    extras:(nullable NSDictionary<NSString *, NSString *> *)extras
+    NS_SWIFT_NAME(custom(platformName:networkName:revenuePerImpressionUSD:precision:pricingCoefficient:extras:));
 
 /**
  * Creates a custom bid candidate with no extras.

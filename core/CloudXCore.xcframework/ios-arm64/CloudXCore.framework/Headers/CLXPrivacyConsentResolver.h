@@ -11,8 +11,6 @@
 
 #import <Foundation/Foundation.h>
 
-@class CLXConsentProvider;
-
 NS_ASSUME_NONNULL_BEGIN
 
 /**
@@ -20,13 +18,6 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Stateless utility that resolves privacy consent from IAB signals only
  */
 @interface CLXPrivacyConsentResolver : NSObject
-
-/**
- * @brief Resolves GDPR consent from IAB signals: GPP SID 2 -> legacy TCF.
- * @param provider The consent provider (GPP/TCF)
- * @return @YES if consented, @NO if denied, nil if no IAB GDPR data available
- */
-+ (nullable NSNumber *)resolveIabGdprConsent:(CLXConsentProvider *)provider;
 
 /**
  * @brief Resolves do-not-sell from the legacy US Privacy string (IABUSPrivacy_String).

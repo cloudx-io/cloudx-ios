@@ -92,8 +92,14 @@ CLX_PUBLIC
 /** The bid's creative id (OpenRTB @c crid). nil when unavailable. */
 @property (nonatomic, copy, readonly, nullable) NSString *creativeId;
 
-/** The bid's network creative id (OpenRTB @c cid). nil when unavailable. */
+/** The bid creative id (OpenRTB @c crid), the same value as @c creativeId. nil when unavailable. */
 @property (nonatomic, copy, readonly, nullable) NSString *networkCreativeId;
+
+/**
+ * YES when the CloudX SDK's embedded renderer serves the ad, so no partner SDK ad object exists.
+ * @c adNetwork still carries the raw bidder name. NO for partner-SDK ads.
+ */
+@property (nonatomic, assign, readonly) BOOL renderedByCloudX;
 
 /** The bid's raw JSON payload (OpenRTB @c rawJSON). nil when unavailable. */
 @property (nonatomic, copy, readonly, nullable) NSDictionary *bidPayload;
@@ -104,6 +110,26 @@ CLX_PUBLIC
  * @c CLXAdQualityRevokeHandler typedef.
  */
 @property (nonatomic, copy, readonly) CLXAdQualityRevokeHandler revokeHandler;
+
+/**
+ * Convenience initializer for callers that predate @c renderedByCloudX. Sets it to NO.
+ * Parameters are as for the designated initializer.
+ */
+- (instancetype)initWithAdObject:(NSObject *)adObject
+                          adapter:(NSObject *)adapter
+                         adFormat:(CLXAdType)adFormat
+                         adUnitId:(nullable NSString *)adUnitId
+                       adUnitName:(nullable NSString *)adUnitName
+                        placement:(nullable NSString *)placement
+                 networkPlacement:(nullable NSString *)networkPlacement
+                        adNetwork:(nullable NSString *)adNetwork
+                            bidId:(nullable NSString *)bidId
+                        auctionId:(nullable NSString *)auctionId
+                            price:(double)price
+                       creativeId:(nullable NSString *)creativeId
+                  networkCreativeId:(nullable NSString *)networkCreativeId
+                      bidPayload:(nullable NSDictionary *)bidPayload
+                    revokeHandler:(CLXAdQualityRevokeHandler)revokeHandler;
 
 /**
  * Designated initializer. All identifiers are captured (copied) at construction;
@@ -122,8 +148,9 @@ CLX_PUBLIC
  * @param auctionId         The SSP bid-response auction id from the frozen context, or nil.
  * @param price             The bid price from the frozen context.
  * @param creativeId        The bid @c crid, or nil.
- * @param networkCreativeId The bid @c cid, or nil.
+ * @param networkCreativeId The bid @c crid, or nil.
  * @param bidPayload        The bid @c rawJSON, or nil.
+ * @param renderedByCloudX  YES when the embedded CloudX renderer serves the ad.
  * @param revokeHandler     The revocation handle installed by core. Must be non-nil.
  */
 - (instancetype)initWithAdObject:(NSObject *)adObject
@@ -140,6 +167,7 @@ CLX_PUBLIC
                        creativeId:(nullable NSString *)creativeId
                   networkCreativeId:(nullable NSString *)networkCreativeId
                       bidPayload:(nullable NSDictionary *)bidPayload
+                renderedByCloudX:(BOOL)renderedByCloudX
                     revokeHandler:(CLXAdQualityRevokeHandler)revokeHandler NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)init NS_UNAVAILABLE;

@@ -41,28 +41,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable NSDictionary<NSString *, NSString *> *)processedGeoData;
 
 /**
- * Determines if user is located in the United States
- * @return YES if user is in US based on geo headers, NO otherwise
- * @discussion Uses cloudfront-viewer-country-iso3 header for determination
- */
-- (BOOL)isUSUser;
-
-/**
- * Determines if user is located in California
- * @return YES if user is in California (US-CA), NO otherwise
- * @discussion Requires US user and cloudfront-viewer-country-region header = "CA"
- */
-- (BOOL)isCaliforniaUser;
-
-/**
- * Determines if user is located in a GDPR region (EU/EEA)
- * @return YES if GDPR applies to user based on geo headers, NO otherwise
- * @discussion Uses gdpr-applies header from CloudX geo endpoint for determination.
- *             Per IAB TCF spec, GDPR applies when user is in EU/EEA region.
- */
-- (BOOL)isEUUser;
-
-/**
  * Gets the ISO-3 country code from geo headers (e.g., "USA")
  * @return Country code or nil if not available
  */

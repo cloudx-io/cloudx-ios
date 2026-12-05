@@ -11,6 +11,8 @@
 #import <CloudXCore/CLXAdFormat.h>
 #import <CloudXCore/CLXExport.h>
 
+#import <CloudXCore/CLXLoadInfo.h>
+
 NS_ASSUME_NONNULL_BEGIN
 
 @class CLXNativeAd;
@@ -28,6 +30,9 @@ NS_ASSUME_NONNULL_BEGIN
  */
 CLX_PUBLIC
 @interface CLXAd : NSObject
+
+/// Load details for this ad, or nil when unavailable.
+@property (nonatomic, strong, readonly, nullable) CLXLoadInfo *loadInfo;
 
 #pragma mark - Primary Properties (aligned with Android SDK)
 

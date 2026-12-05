@@ -44,6 +44,7 @@
 
 // Ad Base
 #import <CloudXCore/CLXAd.h>
+#import <CloudXCore/CLXLoadInfo.h>
 #import <CloudXCore/CLXAdFormat.h>
 #import <CloudXCore/CLXAdDelegate.h>
 #import <CloudXCore/CLXFullscreenAdDelegate.h>

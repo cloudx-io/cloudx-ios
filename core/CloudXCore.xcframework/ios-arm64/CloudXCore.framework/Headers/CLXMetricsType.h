@@ -144,6 +144,7 @@ extern NSString * const CLXMetricsTypeRendererClickDestination;        // "rende
 // dataset for the sheet-only (strict) decision: it measures exactly the
 // clicks strict mode would drop.
 extern NSString * const CLXMetricsTypeRendererStoreKitFallback;        // "renderer_storekit_fallback"
+extern NSString * const CLXMetricsTypeRendererClickPolicyRejected;     // "renderer_click_policy_rejected"
 // App Store product sheet funnel. Reason is `<outcome>_<intent>`: outcome one
 // of requested / presented / load_failed / busy / dismissed, intent tap or
 // automatic (AutoStore).
