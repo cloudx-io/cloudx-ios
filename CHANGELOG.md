@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## LevelPlay mediator 9.8.0.0.0 - 2026-12-04
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-mediator-levelplay` at `9080000.0.0`. This module has no CocoaPods release, because CocoaPods trunk no longer accepts new versions.
+
+### Added
+
+- **LevelPlay in the Orchestrator** — The first iOS LevelPlay mediator release, with LevelPlay SDK 9.8.0.0. Requires `CloudXCore >= 3.14.0` and Xcode 26 or later.
+
+---
+
+## TopOn mediator 6.5.94.0 - 2026-12-04
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-mediator-topon` at `6059400.0.0`. This module has no CocoaPods release, because CocoaPods trunk no longer accepts new versions.
+
+### Added
+
+- **TopOn in the Orchestrator** — The first iOS TopOn mediator release, with TopOn SDK 6.5.94. Requires `CloudXCore >= 3.14.0`.
+
+---
+
 ## [3.14.0] - 2026-12-04
 
 3.14.0 is the stable release of the shared SDK core introduced in 3.14.0-beta.1. It includes every change in that beta, plus the changes below.
