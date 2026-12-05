@@ -44,26 +44,6 @@ NS_ASSUME_NONNULL_BEGIN
                              rawGeoInfo:(NSDictionary<NSString *, NSString *> *)rawGeoInfo
                             hashedGeoIp:(nullable NSString *)hashedGeoIp;
 
-#pragma mark - Privacy Compliance Methods
-
-/**
- * Determines if user is located in the United States.
- * @return YES if user is in US based on cloudfront-viewer-country-iso3 header
- */
-- (BOOL)isUSUser;
-
-/**
- * Determines if user is located in California.
- * @return YES if user is in California (US && region=CA)
- */
-- (BOOL)isCaliforniaUser;
-
-/**
- * Determines if user is located in a GDPR region (EU/EEA).
- * @return YES if GDPR applies based on gdpr-applies header
- */
-- (BOOL)isEUUser;
-
 #pragma mark - Geo Field Accessors
 
 /**

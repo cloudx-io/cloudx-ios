@@ -71,14 +71,6 @@ FOUNDATION_EXPORT NSString * const CLXPrivacyConsentDidChangeNotification;
 - (nullable NSArray<NSNumber *> *)gppSid;
 
 /**
- * @brief Decodes GPP consent for specified target or best available
- * @param target Specific GPP target to decode, or nil for automatic selection
- * @return Decoded consent object if available, nil otherwise
- * @discussion When target is nil, prioritizes consent requiring PII removal, then first available
- */
-- (nullable CLXPrivacyConsent *)decodeGppForTarget:(nullable NSNumber *)target;
-
-/**
  * @brief Sets the GPP consent string for privacy compliance
  * @param gppString The GPP string to store
  * @discussion Stores to standard IAB UserDefaults key
@@ -108,55 +100,6 @@ FOUNDATION_EXPORT NSString * const CLXPrivacyConsentDidChangeNotification;
  */
 - (nullable NSNumber *)gdprApplies;
 
-/**
- * @brief Decodes a TCF consent string to extract purpose and vendor consent
- * @param tcString The base64url encoded TCF v2 consent string
- * @return Decoded consent object with purpose and vendor consent, nil on failure
- * @discussion Parses purposes 1-4 and vendor consent for CloudX vendor ID
- */
-- (nullable CLXPrivacyConsent *)decodeTcString:(NSString *)tcString;
-
-/**
- * @brief Extracts the TCF string from GPP when Section 2 is present
- * @return The TCF string if GPP contains Section 2, nil otherwise
- * @discussion Use for DSP compatibility - sends TCF in legacy format
- */
-- (nullable NSString *)extractTcStringFromGpp;
-
-#pragma mark - GPP Resolution Methods (Legacy Fallback)
-
-/**
- * @brief Resolves GDPR applies status from available consent signals
- * @return @YES if GDPR applies, @NO if not, nil if unknown
- * @discussion Resolution order: 1) GPP SID contains 2, 2) Legacy IABTCF_gdprApplies
- */
-- (nullable NSNumber *)resolveGdprApplies;
-
-/**
- * @brief Resolves GPP string for bid requests, constructing from legacy TCF if needed
- * @return GPP string from CMP or constructed from legacy TCF, nil if neither available
- * @discussion For CMPs that don't support GPP, constructs "DBABMA~[tcString]"
- */
-- (nullable NSString *)resolveGppString;
-
-/**
- * @brief Resolves GPP SID for bid requests, constructing from legacy TCF if needed
- * @return GPP SID array from CMP or [2] when constructing from legacy TCF
- * @discussion Returns [2] when GPP is constructed from legacy TCF (EU TCF section only)
- */
-- (nullable NSArray<NSNumber *> *)resolveGppSid;
-
 @end
-
-/**
- * @brief GPP header for constructing GPP string from legacy TCF only
- * @discussion "DBABMA" indicates only Section 2 (TCF EU v2) is present
- */
-extern NSString * const kGPPHeaderTcfEuOnly;
-
-/**
- * @brief GPP Section ID for EU TCF v2 (GDPR)
- */
-extern NSInteger const kGPPSidEuTcf;
 
 NS_ASSUME_NONNULL_END

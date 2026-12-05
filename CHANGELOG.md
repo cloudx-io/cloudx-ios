@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.14.0] - 2026-12-04
+
+3.14.0 is the stable release of the shared SDK core introduced in 3.14.0-beta.1. It includes every change in that beta, plus the changes below.
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-core` at `3.14.0`. CocoaPods stays on 3.13.0, because CocoaPods trunk no longer accepts new versions.
+
+### Breaking Changes
+
+- **Privacy helper methods removed** — The consent-decoding and geo helper methods on `CLXPrivacyService`, `CLXConsentProvider`, `CLXPrivacyConsentResolver` and `CLXGeoLocationService` are removed. The SDK still reads IAB TCF, GPP and US Privacy values for you.
+
+### Added
+
+- **Orchestrator load details** — `loadInfo` on `CLXAd` and `CLXError` lists each mediator's response for an Orchestrator load in plan order, and marks the one that delivered the ad.
+- **AdMob in the Orchestrator** — An Orchestrator load plan can include the AdMob mediator. Set an estimated USD CPM for arbitration with the `googleEstimatedEcpm` load extra.
+- **Pricing coefficients** — Orchestrator plans and `CLXArbiterBid` factories accept a `pricingCoefficient` from 0.01 to 5.00, default 1.00. Arbitration compares weighted eCPM; revenue reporting uses the original price.
+- **Orchestrator ad units** — `CLXAdUnitConfiguration.isOrchestratorEnabled` tells you whether an ad unit has an Orchestrator load plan.
+
+### Changed
+
+- **Mediation Debugger** — The ad unit screen shows only the settings the server lists. Refresh settings move to their own REFRESH section.
+- **Manual revenue overrides** — Overrides on AdMob and GAM `CLXArbiterBid` factories must be above zero and at most $1 per impression. An out-of-range value falls back to the realized or estimated price.
+- **Custom mediator updates** — `CLXInterstitialMediator` and `CLXRewardedMediator` can report updated loaded-ad info with `mediatorDidChangeInterstitialAdInfo:extras:` and `mediatorDidChangeRewardedAdInfo:extras:`.
+- **Render-failure reporting** — `recordBidderRenderFailureForBidder:errorCode:latencyMs:format:` on `CLXSessionMetricsTracker` is deprecated. Use `reportRenderFailureForBidder:errorCode:wireCode:latencyMs:format:`.
+
+### Fixed
+
+- **Taps on HTML ads** — Taps on HTML ads that handle the touch themselves, such as web video players, now count as clicks. Before, some of these taps were refused.
+- **Full-screen orientation** — SDK-rendered full-screen ads keep your app's orientation lock. Oversized HTML ads scale down to fit the screen.
+- **Banner refresh after a cached ad** — A banner that shows a cached ad resumes auto-refresh.
+- **Preloaded interstitials** — A preloaded interstitial from a network that also serves app-open ads now shows. Before, `show()` could fail with error 608.
+- **GDPR consent** — A stale initialization attempt can no longer overwrite the server's consent answer from the current attempt.
+- **Ad-quality creative ID** — `CLXAdQualityRequest.networkCreativeId` now carries the creative ID. Before, it carried the campaign ID.
+- **Loads during ad-quality checks** — A load you make while an ad-quality check replaces an ad now gets a callback. A native adapter error during the check ends the load, so a retry can start.
+
+---
+
 ## AppHarbr connector 1.39.0.0 - 2026-12-04
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-connector-appharbr` at `1390000.0.0`. CocoaPods stays on 1.38.3.0, because CocoaPods trunk no longer accepts new versions.

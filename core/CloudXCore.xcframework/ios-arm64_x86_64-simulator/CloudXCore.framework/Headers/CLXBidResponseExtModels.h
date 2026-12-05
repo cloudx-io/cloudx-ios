@@ -213,6 +213,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign, readonly) BOOL clickableVideo;
 @property (nonatomic, strong, readonly, nullable) CLXAutoStoreConfig *autoStore;
 @property (nonatomic, strong, readonly, nullable) CLXPlayerConfig *playerConfig;
+/** @brief `click_policy` JSON as sent, of any type; the renderer validates it. Nil when absent. */
+@property (nonatomic, copy, readonly, nullable) id clickPolicy;
 
 /**
  * @brief Constructs an immutable CLXBidResponseCloudXRender from a parsed JSON dictionary.
@@ -230,7 +232,7 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Marshals this config back to a JSON-equivalent dictionary.
  * @return A dictionary with `provider` (when non-nil), `network_endcard`
  *         (always emitted so `false` survives round-trip), and the nested
- *         `auto_store` / `player_config` (when non-nil). `clickable_video` is
+ *         `auto_store` / `player_config` / `click_policy` (when non-nil). `clickable_video` is
  *         emitted inside `player_config`, the only location that is read.
  */
 - (NSDictionary *)toDictionary;

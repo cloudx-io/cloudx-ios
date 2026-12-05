@@ -40,19 +40,12 @@ NS_ASSUME_NONNULL_BEGIN
  * @brief Initializes the privacy service with required dependencies
  * @param userDefaults The UserDefaults instance to use for storing privacy-related data
  * @param consentProvider The consent provider used to manage privacy consent state
- * @param geoLocationService The geo location service used for geography-based privacy checks
+ * @param geoLocationService Unused.
  * @return An initialized CLXPrivacyService instance
  */
 - (instancetype)initWithUserDefaults:(NSUserDefaults *)userDefaults
                      consentProvider:(CLXConsentProvider *)consentProvider
                   geoLocationService:(CLXGeoLocationService *)geoLocationService;
-
-/**
- * @brief Determines if personal data should be cleared based on privacy settings
- * @return YES if personal data should be cleared, NO otherwise
- * @discussion This checks CCPA and iOS ATT status to determine data clearing
- */
-- (BOOL)shouldClearPersonalData;
 
 /**
  * @brief Gets the CCPA privacy string

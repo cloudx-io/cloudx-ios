@@ -8,6 +8,8 @@
 #import <Foundation/Foundation.h>
 #import <CloudXCore/CLXExport.h>
 
+#import <CloudXCore/CLXLoadInfo.h>
+
 NS_ASSUME_NONNULL_BEGIN
 
 /**
@@ -506,6 +508,10 @@ extern NSString * const CLXHTTPStatusCodeKey;
  */
 CLX_PUBLIC
 @interface CLXError : NSError
+
+/// Load details when available. Errors reported after an ad loads can have nil loadInfo.
+/// Nil when the SDK core is unavailable.
+@property (nonatomic, strong, readonly, nullable) CLXLoadInfo *loadInfo;
 
 /**
  * Creates an error with the specified CloudX error code
