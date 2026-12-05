@@ -13,10 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-core` at `3.14.0`. CocoaPods stays on 3.13.0, because CocoaPods trunk no longer accepts new versions.
 
-### Breaking Changes
-
-- **Privacy helper methods removed** — The consent-decoding and geo helper methods on `CLXPrivacyService`, `CLXConsentProvider`, `CLXPrivacyConsentResolver` and `CLXGeoLocationService` are removed. The SDK still reads IAB TCF, GPP and US Privacy values for you.
-
 ### Added
 
 - **Orchestrator load details** — `loadInfo` on `CLXAd` and `CLXError` lists each mediator's response for an Orchestrator load in plan order, and marks the one that delivered the ad.
@@ -30,6 +26,10 @@ Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-p
 - **Manual revenue overrides** — Overrides on AdMob and GAM `CLXArbiterBid` factories must be above zero and at most $1 per impression. An out-of-range value falls back to the realized or estimated price.
 - **Custom mediator updates** — `CLXInterstitialMediator` and `CLXRewardedMediator` can report updated loaded-ad info with `mediatorDidChangeInterstitialAdInfo:extras:` and `mediatorDidChangeRewardedAdInfo:extras:`.
 - **Render-failure reporting** — `recordBidderRenderFailureForBidder:errorCode:latencyMs:format:` on `CLXSessionMetricsTracker` is deprecated. Use `reportRenderFailureForBidder:errorCode:wireCode:latencyMs:format:`.
+
+### Removed
+
+- **Unused privacy helper declarations** — Consent-decoding and geo helper methods are removed from the privacy class headers. Apps could not link to them, so no integration changes.
 
 ### Fixed
 
