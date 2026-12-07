@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## AdMob mediator 13.13.0.0 - 2026-12-07
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-mediator-admob` at `13130000.0.0`. This module has no CocoaPods release, because CocoaPods trunk no longer accepts new versions.
+
+### Added
+
+- **AdMob in the Orchestrator** — The first iOS AdMob mediator release, with Google Mobile Ads SDK 13.13.0. Requires `CloudXCore >= 3.14.0`.
+
+---
+
 ## LevelPlay mediator 9.8.0.0.0 - 2026-12-04
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-mediator-levelplay` at `9080000.0.0`. This module has no CocoaPods release, because CocoaPods trunk no longer accepts new versions.

@@ -1,0 +1,5 @@
+framework module CloudXAdMobMediator {
+    umbrella header "CloudXAdMobMediator.h"
+    export *
+    module * { export * }
+}
