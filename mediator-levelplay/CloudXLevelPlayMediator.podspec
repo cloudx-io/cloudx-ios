@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'CloudXLevelPlayMediator'
-  s.version          = '9.6.1.0.0'
+  s.version          = '9.7.0.0.0'
   s.summary          = 'CloudX LevelPlay Orchestrator Mediator - Static Framework'
   s.description      = 'LevelPlay Orchestrator mediator for CloudX iOS SDK - binary distribution. Supports Interstitial, Rewarded, App Open, Banner, MREC, and Native ad formats.'
   s.homepage         = 'https://github.com/cloudx-io/cloudx-ios'
@@ -12,7 +12,7 @@ Pod::Spec.new do |s|
   s.vendored_frameworks = 'mediator-levelplay/CloudXLevelPlayMediator.xcframework'
 
   s.dependency 'CloudXCore', '>= 3.14.0'
-  s.dependency 'IronSourceSDK/Ads', '= 9.6.1.0'
+  s.dependency 'IronSourceSDK/Ads', '= 9.7.0.0'
 
   s.frameworks = ['Foundation', 'UIKit']
 
