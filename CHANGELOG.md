@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## LevelPlay mediator 9.6.1.0.0 - 2026-12-07
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-mediator-levelplay` at `9060100.0.0`. This module has no CocoaPods release, because CocoaPods trunk no longer accepts new versions.
+
+Compatibility-line release for apps pinned to LevelPlay SDK 9.6.1. New integrations should use the 9.8.0.x line.
+
+### Added
+
+- **Compatibility-line release for LevelPlay SDK 9.6.1** — The 9.8.0.0.0 mediator rebuilt against LevelPlay SDK 9.6.1, with the same ad format support and no source change. Requires `CloudXCore >= 3.14.0` and Xcode 26 or later.
+
+---
+
 ## AdMob mediator 13.13.0.0 - 2026-12-07
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-mediator-admob` at `13130000.0.0`. This module has no CocoaPods release, because CocoaPods trunk no longer accepts new versions.
