@@ -1,0 +1,5 @@
+framework module CloudXPubMaticSDKAdapter {
+  umbrella header "CloudXPubMaticSDKAdapter.h"
+  export *
+  module * { export * }
+}
