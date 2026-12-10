@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## PubMatic SDK adapter 5.5.0.0 - 2026-12-10
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-pubmaticsdk` at `5050000.0.0`. This module has no CocoaPods release, because CocoaPods trunk no longer accepts new versions.
+
+### Added
+
+- **PubMatic OpenWrap SDK adapter** — The first `CloudXPubMaticSDKAdapter` release, with PubMatic OpenWrap SDK 5.5.0 for banner, MREC, interstitial and rewarded ads. Requires `CloudXCore >= 3.14.0`.
+
+---
+
 ## LevelPlay mediator 9.7.0.0.0 - 2026-12-07
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-mediator-levelplay` at `9070000.0.0`. This module has no CocoaPods release, because CocoaPods trunk no longer accepts new versions.
