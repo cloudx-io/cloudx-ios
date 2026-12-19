@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## InMobi adapter 11.6.0.0 - 2026-12-16
+## InMobi adapter 11.6.0.0 - 2026-12-18
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-inmobi` at `11060000.0.0`. CocoaPods stays on 11.5.0.0, because CocoaPods trunk no longer accepts new versions.
 
