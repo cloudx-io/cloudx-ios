@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Mintegral adapter 8.2.0.0 - 2026-12-21
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-mintegral` at `8020000.0.0`. CocoaPods stays on 8.1.7.1, because CocoaPods trunk no longer accepts new versions.
+
+### Changed
+
+- **Mintegral SDK 8.2.0** — Updates to Mintegral SDK 8.2.0, which no longer crashes when started from two places at once. The SDK pin is exact. `CloudXCore >= 3.5.0` is unchanged.
+
 ## Vungle adapter 7.8.1.0 - 2026-12-21
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-vungle` at `7080100.0.0`. CocoaPods stays on 7.7.8.0, because CocoaPods trunk no longer accepts new versions.
