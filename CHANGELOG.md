@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Vungle adapter 7.8.1.0 - 2026-12-21
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-vungle` at `7080100.0.0`. CocoaPods stays on 7.7.8.0, because CocoaPods trunk no longer accepts new versions.
+
+### Changed
+
+- **Vungle SDK 7.8.1** — Updates to Vungle SDK 7.8.1. The SDK pin is exact, so an app that pins Vungle SDK 7.7.8 through another integration cannot install this version alongside it. `CloudXCore >= 3.5.0` is unchanged.
+
 ## Pangle adapter 8.5.0.5.0 - 2026-12-21
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-pangle` at `8050005.0.0`. CocoaPods stays on 8.3.0.9.0, because CocoaPods trunk no longer accepts new versions.
