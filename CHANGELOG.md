@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Unity Ads adapter 4.22.0.0 - 2026-12-21
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-unityads` at `4220000.0.0`. CocoaPods stays on 4.21.0.0, because CocoaPods trunk no longer accepts new versions.
+
+### Changed
+
+- **Unity Ads SDK 4.22.0** — Updates to Unity Ads SDK 4.22.0. The SDK pin is exact, so an app that pins Unity Ads SDK 4.21.0 through another integration cannot install this version alongside it. `CloudXCore >= 3.5.0` is unchanged.
+
+### Fixed
+
+- **GDPR consent for Unity Ads** — Unity Ads now gets the consent from your consent management platform, or the one you set with `setHasUserConsent:`. Before, EU users could reach Unity Ads as "no consent" when your CMP did not list CloudX.
+
+---
+
 ## InMobi adapter 11.6.0.0 - 2026-12-16
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-inmobi` at `11060000.0.0`. CocoaPods stays on 11.5.0.0, because CocoaPods trunk no longer accepts new versions.

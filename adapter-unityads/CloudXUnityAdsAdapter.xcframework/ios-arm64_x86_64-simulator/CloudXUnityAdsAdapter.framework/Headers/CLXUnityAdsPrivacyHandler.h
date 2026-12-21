@@ -13,11 +13,11 @@ NS_ASSUME_NONNULL_BEGIN
 /**
  * @class CLXUnityAdsPrivacyHandler
  * @brief Forwards resolved privacy signals to the Unity Ads SDK via UADSMetaData.
- * @discussion Unity Ads is not a registered TCF vendor and does not read IAB
- *             strings from NSUserDefaults. The CloudX core SDK resolves IAB/CMP
- *             signals and manual publisher consent into CLXAdapterPrivacyParams,
- *             then pushes to this handler. This handler forwards the pre-resolved
- *             consent to gdpr.consent and privacy.consent metadata keys.
+ * @discussion GDPR: forwards Unity's own consent as resolved by the server at init,
+ *             else the publisher's manual consent, to gdpr.consent; with neither,
+ *             nothing is written. The resolved hasUserConsent is CloudX's
+ *             own TCF vendor consent and is not Unity's. CCPA: forwards the resolved
+ *             doNotSell to privacy.consent.
  */
 @interface CLXUnityAdsPrivacyHandler : CLXAdapterPrivacyHandler
 @end
