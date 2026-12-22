@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## Digital Turbine adapter 8.5.3.0 - 2026-12-22
+
+Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-digitalturbine` at `8050300.0.0`. CocoaPods stays on 8.5.1.1, because CocoaPods trunk no longer accepts new versions.
+
+### Changed
+
+- **Digital Turbine SDK 8.5.3** — Updates to Digital Turbine SDK 8.5.3. The SDK pin is exact, so an app that pins Digital Turbine SDK 8.5.1 through another integration cannot install this version alongside it. `CloudXCore >= 3.5.0` is unchanged.
+
+---
+
 ## Mintegral adapter 8.2.0.0 - 2026-12-21
 
 Install: Swift Package Manager, `https://github.com/cloudx-io/cloudx-ios-swift-package-adapter-mintegral` at `8020000.0.0`. CocoaPods stays on 8.1.7.1, because CocoaPods trunk no longer accepts new versions.
