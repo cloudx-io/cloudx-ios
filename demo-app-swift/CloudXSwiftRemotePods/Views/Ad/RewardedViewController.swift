@@ -4,6 +4,10 @@ import CloudXCore
 class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRevenueDelegate {
     
     private var rewardedAd: CLXRewarded?
+    /** The ad unit `rewardedAd` was created for, so a Settings change gets a new ad object. */
+    private var heldAdUnitId: String?
+    /** True while the current load is the automatic one after a show, which fails without an alert. */
+    private var loadStartedAutomatically = false
     private let settings = UserDefaultsSettings.shared
     
     override func viewDidLoad() {
@@ -59,13 +63,6 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
         // No auto-loading - user must press Load Rewarded button
     }
     
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        if rewardedAd == nil || isLoading {
-            resetAdState()
-        }
-    }
-    
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
@@ -81,16 +78,17 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
             return
         }
         
-        if rewardedAd != nil {
+        if rewardedAd?.isReady == true {
             showAlert(title: "Info", message: "Rewarded ad already loaded. Use Show Rewarded to display it.")
             return
         }
         
+        loadStartedAutomatically = false
         loadRewarded()
     }
     
     private func loadRewarded() {
-        if isLoading || rewardedAd != nil {
+        if isLoading {
             return
         }
 
@@ -102,9 +100,7 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
             adUnitId = settings.rewardedAdUnitId
         }
         
-        rewardedAd = CloudXCore.shared.createRewarded(adUnitId: adUnitId)
-        rewardedAd?.delegate = self
-        rewardedAd?.revenueDelegate = self
+        useRewarded(forAdUnitId: adUnitId)
         
         if let rewardedAd = rewardedAd {
             rewardedAd.load()
@@ -115,10 +111,25 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
         }
     }
     
-    private func resetAdState() {
-        rewardedAd = nil
-        isLoading = false
-        receivedCallbacks = []
+    /**
+     * Keeps the screen's one rewarded ad while its ad unit stays the same, so every load after
+     * the first reuses it. Only a different ad unit from Settings destroys it and creates a new one.
+     */
+    private func useRewarded(forAdUnitId adUnitId: String) {
+        if rewardedAd != nil && heldAdUnitId == adUnitId {
+            return
+        }
+        rewardedAd?.destroy()
+        rewardedAd = CloudXCore.shared.createRewarded(adUnitId: adUnitId)
+        rewardedAd?.delegate = self
+        rewardedAd?.revenueDelegate = self
+        heldAdUnitId = rewardedAd == nil ? nil : adUnitId
+    }
+
+    /** Loads the next ad on the same object after the shown one is hidden or fails to show. */
+    private func reloadAfterShow() {
+        loadStartedAutomatically = true
+        loadRewarded()
     }
     
     @objc private func showRewardedAd() {
@@ -145,6 +156,7 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
     func didLoad(_ ad: CLXAd) {
         DemoAppLogger.sharedInstance.logAdEvent("✅ Rewarded didLoadAd", ad: ad)
         isLoading = false
+        loadStartedAutomatically = false
         updateStatusUI(state: .ready)
     }
     
@@ -152,11 +164,16 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
         DemoAppLogger.sharedInstance.logMessage("❌ Rewarded failed to load (\(adUnitId)) - Error: \(error.localizedDescription)")
         isLoading = false
         updateStatusUI(state: .noAd)
+        // A failed automatic reload after a show only logs: nobody pressed Load.
+        let automatic = loadStartedAutomatically
+        loadStartedAutomatically = false
+        if automatic {
+            return
+        }
         
         DispatchQueue.main.async { [weak self] in
             let errorMessage = (error as NSError).detailedDemoDescription
             self?.showAlert(title: "Rewarded Ad Load Failed", message: errorMessage)
-            self?.rewardedAd = nil
         }
     }
     
@@ -170,17 +187,17 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
         updateStatusUI(state: .noAd)
         
         DispatchQueue.main.async { [weak self] in
-            self?.rewardedAd = nil
             let errorMessage = (error as NSError).detailedDemoDescription
             self?.showAlert(title: "Rewarded Ad Display Failed", message: errorMessage)
+            self?.reloadAfterShow()
         }
     }
     
     func didHide(_ ad: CLXAd) {
         receivedCallbacks.insert(.hidden)
         DemoAppLogger.sharedInstance.logAdEvent("🔚 Rewarded didHideAd", ad: ad)
-        rewardedAd = nil
         updateStatusUI(state: .noAd)
+        reloadAfterShow()
     }
     
     func didClick(_ ad: CLXAd) {

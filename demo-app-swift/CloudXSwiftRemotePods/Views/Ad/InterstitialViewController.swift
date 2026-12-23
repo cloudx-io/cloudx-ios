@@ -4,6 +4,10 @@ import CloudXCore
 class InterstitialViewController: BaseAdViewController {
     private var interstitialAd: CLXInterstitial?
     private var showAdWhenLoaded = false
+    /** The ad unit `interstitialAd` was created for, so a Settings change gets a new ad object. */
+    private var heldAdUnitId: String?
+    /** True while the current load is the automatic one after a show, which fails without an alert. */
+    private var loadStartedAutomatically = false
     private let settings = UserDefaultsSettings.shared
     
     override func viewDidLoad() {
@@ -67,17 +71,18 @@ class InterstitialViewController: BaseAdViewController {
             return
         }
         
-        if interstitialAd != nil {
+        if interstitialAd?.isReady == true {
             showAlert(title: "Info", message: "Interstitial already loaded. Use Show Interstitial to display it.")
             return
         }
         
+        loadStartedAutomatically = false
         loadInterstitial()
     }
     
     private func loadInterstitial() {
 
-        if isLoading || interstitialAd != nil {
+        if isLoading {
             return
         }
 
@@ -90,9 +95,7 @@ class InterstitialViewController: BaseAdViewController {
             adUnitId = settings.interstitialAdUnitId
         }
         
-        interstitialAd = cloudX.createInterstitial(adUnitId: adUnitId)
-        interstitialAd?.delegate = self
-        interstitialAd?.revenueDelegate = self
+        useInterstitial(forAdUnitId: adUnitId)
         
         if let interstitialAd = interstitialAd {
             interstitialAd.load()
@@ -103,13 +106,25 @@ class InterstitialViewController: BaseAdViewController {
         }
     }
     
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        // Only reset if we're actually leaving the tab — not when a fullscreen ad
-        // is presented over us (which also triggers viewWillDisappear).
-        if interstitialAd == nil || isLoading {
-            resetAdState()
+    /**
+     * Keeps the screen's one interstitial while its ad unit stays the same, so every load after
+     * the first reuses it. Only a different ad unit from Settings destroys it and creates a new one.
+     */
+    private func useInterstitial(forAdUnitId adUnitId: String) {
+        if interstitialAd != nil && heldAdUnitId == adUnitId {
+            return
         }
+        interstitialAd?.destroy()
+        interstitialAd = cloudX.createInterstitial(adUnitId: adUnitId)
+        interstitialAd?.delegate = self
+        interstitialAd?.revenueDelegate = self
+        heldAdUnitId = interstitialAd == nil ? nil : adUnitId
+    }
+
+    /** Loads the next ad on the same object after the shown one is hidden or fails to show. */
+    private func reloadAfterShow() {
+        loadStartedAutomatically = true
+        loadInterstitial()
     }
     
     deinit {
@@ -179,20 +194,13 @@ class InterstitialViewController: BaseAdViewController {
             showAlert(title: "Error", message: "Interstitial is not ready. Please try loading again.")
         }
     }
-    
-    private func resetAdState() {
-        interstitialAd = nil
-        isLoading = false
-        showAdWhenLoaded = false
-        receivedCallbacks = []
-        updateStatusUI(state: AdState.noAd)
-    }
 }
 
 extension InterstitialViewController: CLXInterstitialDelegate, CLXAdRevenueDelegate {
     func didLoad(_ ad: CLXAd) {
         DemoAppLogger.sharedInstance.logAdEvent("✅ Interstitial didLoadAd", ad: ad)
         isLoading = false
+        loadStartedAutomatically = false
         updateStatusUI(state: AdState.ready)
         // Don't auto-show - wait for user to press Show Interstitial button
     }
@@ -201,11 +209,16 @@ extension InterstitialViewController: CLXInterstitialDelegate, CLXAdRevenueDeleg
         DemoAppLogger.sharedInstance.logMessage("❌ Interstitial failed to load (\(adUnitId)) - Error: \(error.localizedDescription)")
         isLoading = false
         updateStatusUI(state: AdState.noAd)
+        // A failed automatic reload after a show only logs: nobody pressed Load.
+        let automatic = loadStartedAutomatically
+        loadStartedAutomatically = false
+        if automatic {
+            return
+        }
         
         DispatchQueue.main.async { [weak self] in
             let errorMessage = (error as NSError).detailedDemoDescription
             self?.showAlert(title: "Interstitial Ad Load Failed", message: errorMessage)
-            self?.interstitialAd = nil
         }
     }
     
@@ -219,9 +232,9 @@ extension InterstitialViewController: CLXInterstitialDelegate, CLXAdRevenueDeleg
         updateStatusUI(state: AdState.noAd)
         
         DispatchQueue.main.async { [weak self] in
-            self?.interstitialAd = nil
             let errorMessage = (error as NSError).detailedDemoDescription
             self?.showAlert(title: "Interstitial Ad Show Failed", message: errorMessage)
+            self?.reloadAfterShow()
         }
     }
     
@@ -230,10 +243,8 @@ extension InterstitialViewController: CLXInterstitialDelegate, CLXAdRevenueDeleg
         DemoAppLogger.sharedInstance.logAdEvent("🔚 Interstitial didHideAd", ad: ad)
         
         showAdWhenLoaded = false
-        interstitialAd = nil
-        
-        // Don't auto-load - user must press Load Interstitial button
         updateStatusUI(state: AdState.noAd)
+        reloadAfterShow()
     }
     
     func didClick(_ ad: CLXAd) {
