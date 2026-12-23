@@ -74,14 +74,21 @@
     return [[CLXDemoConfigManager sharedManager] currentConfig].rewardedAdUnitId;
 }
 
+/** The ad unit to load: the Settings override when set, else the config one. */
+- (NSString *)effectiveAdUnitId {
+    NSString *settingsAdUnitId = self.settings.rewardedAdUnitId;
+    return settingsAdUnitId.length > 0 ? settingsAdUnitId : [self adUnitId];
+}
+
 - (void)loadRewardedAd {
     self.receivedCallbacks = AdCallbackEventNone;
     if (self.isLoading) {
         [self showAlertWithTitle:@"Info" message:@"Rewarded ad is already loading."];
         return;
     }
-    
-    if (self.rewardedAd.isReady) {
+
+    // A ready ad for a different ad unit than Settings now names is replaced by the load below.
+    if (self.rewardedAd.isReady && [self.heldAdUnitId isEqualToString:[self effectiveAdUnitId]]) {
         [self showAlertWithTitle:@"Info" message:@"Rewarded ad already loaded. Use Show Rewarded to display it."];
         return;
     }
@@ -98,12 +105,7 @@
     self.isLoading = YES;
     [self updateStatusUIWithState:AdStateLoading];
 
-    NSString *adUnitId = [self adUnitId];
-    if (_settings.rewardedAdUnitId.length > 0) {
-        adUnitId = _settings.rewardedAdUnitId;
-    }
-    
-    [self ensureRewardedAdForAdUnitId:adUnitId];
+    [self ensureRewardedAdForAdUnitId:[self effectiveAdUnitId]];
     
     if (self.rewardedAd) {
         [self.rewardedAd load];

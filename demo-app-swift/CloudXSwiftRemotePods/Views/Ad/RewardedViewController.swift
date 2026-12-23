@@ -70,7 +70,13 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
     private var adUnitId: String {
         return CLXDemoConfigManager.sharedManager.currentConfig.rewardedAdUnitId
     }
-    
+
+    /** The ad unit to load: the Settings override when set, else the config one. */
+    private var effectiveAdUnitId: String {
+        let settingsAdUnitId = settings.rewardedAdUnitId
+        return settingsAdUnitId.isEmpty ? adUnitId : settingsAdUnitId
+    }
+
     @objc private func loadRewardedAd() {
         receivedCallbacks = []
         if isLoading {
@@ -78,7 +84,8 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
             return
         }
         
-        if rewardedAd?.isReady == true {
+        // A ready ad for a different ad unit than Settings now names is replaced by the load below.
+        if rewardedAd?.isReady == true && heldAdUnitId == effectiveAdUnitId {
             showAlert(title: "Info", message: "Rewarded ad already loaded. Use Show Rewarded to display it.")
             return
         }
@@ -95,12 +102,7 @@ class RewardedViewController: BaseAdViewController, CLXRewardedDelegate, CLXAdRe
         isLoading = true
         updateStatusUI(state: .loading)
 
-        var adUnitId = self.adUnitId
-        if !settings.rewardedAdUnitId.isEmpty {
-            adUnitId = settings.rewardedAdUnitId
-        }
-        
-        useRewarded(forAdUnitId: adUnitId)
+        useRewarded(forAdUnitId: effectiveAdUnitId)
         
         if let rewardedAd = rewardedAd {
             rewardedAd.load()

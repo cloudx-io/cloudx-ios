@@ -76,14 +76,21 @@
     return [[CLXDemoConfigManager sharedManager] currentConfig].interstitialAdUnitId;
 }
 
+/** The ad unit to load: the Settings override when set, else the config one. */
+- (NSString *)effectiveAdUnitId {
+    NSString *settingsAdUnitId = self.settings.interstitialAdUnitId;
+    return settingsAdUnitId.length > 0 ? settingsAdUnitId : [self adUnitId];
+}
+
 - (void)loadInterstitialAd {
     self.receivedCallbacks = AdCallbackEventNone;
     if (self.isLoading) {
         [self showAlertWithTitle:@"Info" message:@"Interstitial is already loading."];
         return;
     }
-    
-    if (self.interstitialAd.isReady) {
+
+    // A ready ad for a different ad unit than Settings now names is replaced by the load below.
+    if (self.interstitialAd.isReady && [self.heldAdUnitId isEqualToString:[self effectiveAdUnitId]]) {
         [self showAlertWithTitle:@"Info" message:@"Interstitial already loaded. Use Show Interstitial to display it."];
         return;
     }
@@ -101,13 +108,7 @@
     self.isLoading = YES;
     [self updateStatusUIWithState:AdStateLoading];
 
-    // Get ad unit ID from config, with settings override if provided
-    NSString *adUnitId = [self adUnitId];
-    if (_settings.interstitialAdUnitId.length > 0) {
-        adUnitId = _settings.interstitialAdUnitId;
-    }
-    
-    [self ensureInterstitialAdForAdUnitId:adUnitId];
+    [self ensureInterstitialAdForAdUnitId:[self effectiveAdUnitId]];
     
     if (self.interstitialAd) {
         [self.interstitialAd load];

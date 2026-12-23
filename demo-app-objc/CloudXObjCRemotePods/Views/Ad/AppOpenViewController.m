@@ -7,8 +7,6 @@
 @interface AppOpenViewController ()
 @property (nonatomic, strong) CLXAppOpen *appOpenAd;
 @property (nonatomic, assign) BOOL showAdWhenLoaded;
-/** The ad unit `appOpenAd` was created for, so a Settings change gets a new ad object. */
-@property (nonatomic, copy) NSString *heldAdUnitId;
 /** YES while the current load is the automatic one after a show, which fails without an alert. */
 @property (nonatomic, assign) BOOL loadStartedAutomatically;
 @end
@@ -97,9 +95,7 @@
     self.isLoading = YES;
     [self updateStatusUIWithState:AdStateLoading];
 
-    NSString *adUnitId = [self adUnitId];
-
-    [self ensureAppOpenAdForAdUnitId:adUnitId];
+    [self ensureAppOpenAd];
 
     if (self.appOpenAd) {
         [self.appOpenAd load];
@@ -111,19 +107,16 @@
 }
 
 /**
- * Keeps the screen's one app open ad for as long as its ad unit stays the same, so every load
- * after the first reuses it. Only a different ad unit from Settings destroys it and creates a
- * new one.
+ * Creates the screen's one app open ad on the first load and reuses it for every load after.
+ * Its ad unit comes from the config, which is fixed for the app's lifetime.
  */
-- (void)ensureAppOpenAdForAdUnitId:(NSString *)adUnitId {
-    if (self.appOpenAd && [self.heldAdUnitId isEqualToString:adUnitId]) {
+- (void)ensureAppOpenAd {
+    if (self.appOpenAd) {
         return;
     }
-    [self.appOpenAd destroy];
-    self.appOpenAd = [[CloudXCore shared] createAppOpenWithAdUnitId:adUnitId];
+    self.appOpenAd = [[CloudXCore shared] createAppOpenWithAdUnitId:[self adUnitId]];
     self.appOpenAd.delegate = self;
     self.appOpenAd.revenueDelegate = self;
-    self.heldAdUnitId = self.appOpenAd ? adUnitId : nil;
 }
 
 /** Loads the next ad on the same object after the shown one is hidden or fails to show. */

@@ -4,8 +4,6 @@ import CloudXCore
 class AppOpenViewController: BaseAdViewController {
     private var appOpenAd: CLXAppOpen?
     private var showAdWhenLoaded = false
-    /** The ad unit `appOpenAd` was created for, so a Settings change gets a new ad object. */
-    private var heldAdUnitId: String?
     /** True while the current load is the automatic one after a show, which fails without an alert. */
     private var loadStartedAutomatically = false
     
@@ -89,10 +87,7 @@ class AppOpenViewController: BaseAdViewController {
         isLoading = true
         updateStatusUI(state: AdState.loading)
 
-        // Get ad unit ID from config manager (launch override honored in applyLaunchOverrides)
-        let adUnitId = CLXDemoConfigManager.sharedManager.currentConfig.appOpenAdUnitId
-
-        useAppOpen(forAdUnitId: adUnitId)
+        useAppOpen()
         
         if let appOpenAd = appOpenAd {
             appOpenAd.load()
@@ -104,18 +99,16 @@ class AppOpenViewController: BaseAdViewController {
     }
     
     /**
-     * Keeps the screen's one app open ad while its ad unit stays the same, so every load after
-     * the first reuses it. Only a different ad unit from Settings destroys it and creates a new one.
+     * Creates the screen's one app open ad on the first load and reuses it for every load after.
+     * Its ad unit comes from the config, which is fixed for the app's lifetime.
      */
-    private func useAppOpen(forAdUnitId adUnitId: String) {
-        if appOpenAd != nil && heldAdUnitId == adUnitId {
+    private func useAppOpen() {
+        if appOpenAd != nil {
             return
         }
-        appOpenAd?.destroy()
-        appOpenAd = cloudX.createAppOpen(adUnitId: adUnitId)
+        appOpenAd = cloudX.createAppOpen(adUnitId: CLXDemoConfigManager.sharedManager.currentConfig.appOpenAdUnitId)
         appOpenAd?.delegate = self
         appOpenAd?.revenueDelegate = self
-        heldAdUnitId = appOpenAd == nil ? nil : adUnitId
     }
 
     /** Loads the next ad on the same object after the shown one is hidden or fails to show. */

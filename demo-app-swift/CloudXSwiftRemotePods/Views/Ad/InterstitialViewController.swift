@@ -71,7 +71,8 @@ class InterstitialViewController: BaseAdViewController {
             return
         }
         
-        if interstitialAd?.isReady == true {
+        // A ready ad for a different ad unit than Settings now names is replaced by the load below.
+        if interstitialAd?.isReady == true && heldAdUnitId == effectiveAdUnitId {
             showAlert(title: "Info", message: "Interstitial already loaded. Use Show Interstitial to display it.")
             return
         }
@@ -89,14 +90,8 @@ class InterstitialViewController: BaseAdViewController {
         isLoading = true
         updateStatusUI(state: AdState.loading)
 
-        // Get adUnitId from config manager (with settings override if provided)
-        var adUnitId = CLXDemoConfigManager.sharedManager.currentConfig.interstitialAdUnitId
-        if !settings.interstitialAdUnitId.isEmpty {
-            adUnitId = settings.interstitialAdUnitId
-        }
-        
-        useInterstitial(forAdUnitId: adUnitId)
-        
+        useInterstitial(forAdUnitId: effectiveAdUnitId)
+
         if let interstitialAd = interstitialAd {
             interstitialAd.load()
         } else {
@@ -105,7 +100,13 @@ class InterstitialViewController: BaseAdViewController {
             showAlert(title: "Error", message: "Failed to create interstitial.")
         }
     }
-    
+
+    /** The ad unit to load: the Settings override when set, else the config one. */
+    private var effectiveAdUnitId: String {
+        let settingsAdUnitId = settings.interstitialAdUnitId
+        return settingsAdUnitId.isEmpty ? CLXDemoConfigManager.sharedManager.currentConfig.interstitialAdUnitId : settingsAdUnitId
+    }
+
     /**
      * Keeps the screen's one interstitial while its ad unit stays the same, so every load after
      * the first reuses it. Only a different ad unit from Settings destroys it and creates a new one.
