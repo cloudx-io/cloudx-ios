@@ -9,6 +9,10 @@
 @property (nonatomic, strong) CLXInterstitial *interstitialAd;
 @property (nonatomic, assign) BOOL showAdWhenLoaded;
 @property (nonatomic, strong) UserDefaultsSettings *settings;
+/** The ad unit `interstitialAd` was created for, so a Settings change gets a new ad object. */
+@property (nonatomic, copy) NSString *heldAdUnitId;
+/** YES while the current load is the automatic one after a show, which fails without an alert. */
+@property (nonatomic, assign) BOOL loadStartedAutomatically;
 @end
 
 @implementation InterstitialViewController
@@ -64,15 +68,6 @@
     // No auto-loading - user must press Load Interstitial button
 }
 
-- (void)viewWillDisappear:(BOOL)animated {
-    [super viewWillDisappear:animated];
-    // Only reset if we're actually leaving the tab — not when a fullscreen ad
-    // is presented over us (which also triggers viewWillDisappear).
-    if (!self.interstitialAd || self.isLoading) {
-        [self resetAdState];
-    }
-}
-
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
@@ -81,39 +76,39 @@
     return [[CLXDemoConfigManager sharedManager] currentConfig].interstitialAdUnitId;
 }
 
+/** The ad unit to load: the Settings override when set, else the config one. */
+- (NSString *)effectiveAdUnitId {
+    NSString *settingsAdUnitId = self.settings.interstitialAdUnitId;
+    return settingsAdUnitId.length > 0 ? settingsAdUnitId : [self adUnitId];
+}
+
 - (void)loadInterstitialAd {
     self.receivedCallbacks = AdCallbackEventNone;
     if (self.isLoading) {
         [self showAlertWithTitle:@"Info" message:@"Interstitial is already loading."];
         return;
     }
-    
-    if (self.interstitialAd) {
+
+    // A ready ad for a different ad unit than Settings now names is replaced by the load below.
+    if (self.interstitialAd.isReady && [self.heldAdUnitId isEqualToString:[self effectiveAdUnitId]]) {
         [self showAlertWithTitle:@"Info" message:@"Interstitial already loaded. Use Show Interstitial to display it."];
         return;
     }
     
+    self.loadStartedAutomatically = NO;
     [self loadInterstitial];
 }
 
 - (void)loadInterstitial {
 
-    if (self.isLoading || self.interstitialAd) {
+    if (self.isLoading) {
         return;
     }
 
     self.isLoading = YES;
     [self updateStatusUIWithState:AdStateLoading];
 
-    // Get ad unit ID from config, with settings override if provided
-    NSString *adUnitId = [self adUnitId];
-    if (_settings.interstitialAdUnitId.length > 0) {
-        adUnitId = _settings.interstitialAdUnitId;
-    }
-    
-    self.interstitialAd = [[CloudXCore shared] createInterstitialWithAdUnitId:adUnitId];
-    self.interstitialAd.delegate = self;
-    self.interstitialAd.revenueDelegate = self;
+    [self ensureInterstitialAdForAdUnitId:[self effectiveAdUnitId]];
     
     if (self.interstitialAd) {
         [self.interstitialAd load];
@@ -122,6 +117,28 @@
         [self updateStatusUIWithState:AdStateNoAd];
         [self showAlertWithTitle:@"Error" message:@"Failed to create interstitial."];
     }
+}
+
+/**
+ * Keeps the screen's one interstitial for as long as its ad unit stays the same, so every load
+ * after the first reuses it. Only a different ad unit from Settings destroys it and creates a
+ * new one.
+ */
+- (void)ensureInterstitialAdForAdUnitId:(NSString *)adUnitId {
+    if (self.interstitialAd && [self.heldAdUnitId isEqualToString:adUnitId]) {
+        return;
+    }
+    [self.interstitialAd destroy];
+    self.interstitialAd = [[CloudXCore shared] createInterstitialWithAdUnitId:adUnitId];
+    self.interstitialAd.delegate = self;
+    self.interstitialAd.revenueDelegate = self;
+    self.heldAdUnitId = self.interstitialAd ? adUnitId : nil;
+}
+
+/** Loads the next ad on the same object after the shown one is hidden or fails to show. */
+- (void)reloadAfterShow {
+    self.loadStartedAutomatically = YES;
+    [self loadInterstitial];
 }
 
 
@@ -146,8 +163,12 @@
     }
 }
 
+/** Destroys and drops the ad, so the next load starts fresh. Our QA automation calls it between loads. */
 - (void)resetAdState {
+    [self.interstitialAd destroy];
     self.interstitialAd = nil;
+    self.heldAdUnitId = nil;
+    self.loadStartedAutomatically = NO;
     self.isLoading = NO;
     self.showAdWhenLoaded = NO;
     self.receivedCallbacks = AdCallbackEventNone;
@@ -159,6 +180,7 @@
 - (void)didLoadAd:(CLXAd *)ad {
     [[DemoAppLogger sharedInstance] logAdEvent:@"✅ Interstitial didLoadAd" ad:ad];
     self.isLoading = NO;
+    self.loadStartedAutomatically = NO;
     [self updateStatusUIWithState:AdStateReady];
 }
 
@@ -167,10 +189,15 @@
     self.isLoading = NO;
     [self updateStatusUIWithState:AdStateNoAd];
     
+    // A failed automatic reload after a show only logs: nobody pressed Load.
+    BOOL automatic = self.loadStartedAutomatically;
+    self.loadStartedAutomatically = NO;
+    if (automatic) {
+        return;
+    }
     dispatch_async(dispatch_get_main_queue(), ^{
         NSString *errorMessage = error ? [error detailedDemoDescription] : @"Unknown error occurred";
         [self showAlertWithTitle:@"Interstitial Ad Load Failed" message:errorMessage];
-        self.interstitialAd = nil;
     });
 }
 
@@ -184,9 +211,9 @@
     [self updateStatusUIWithState:AdStateNoAd];
     
     dispatch_async(dispatch_get_main_queue(), ^{
-        self.interstitialAd = nil;
         NSString *errorMessage = error ? [error detailedDemoDescription] : @"Unknown error occurred";
         [self showAlertWithTitle:@"Interstitial Ad Show Failed" message:errorMessage];
+        [self reloadAfterShow];
     });
 }
 
@@ -195,10 +222,8 @@
     [[DemoAppLogger sharedInstance] logAdEvent:@"🔚 Interstitial didHideAd" ad:ad];
     
     self.showAdWhenLoaded = NO;
-    self.interstitialAd = nil;
-    
-    // Don't auto-load - user must press Load Interstitial button
     [self updateStatusUIWithState:AdStateNoAd];
+    [self reloadAfterShow];
 }
 
 - (void)didClickAd:(CLXAd *)ad {

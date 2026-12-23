@@ -4,6 +4,8 @@ import CloudXCore
 class AppOpenViewController: BaseAdViewController {
     private var appOpenAd: CLXAppOpen?
     private var showAdWhenLoaded = false
+    /** True while the current load is the automatic one after a show, which fails without an alert. */
+    private var loadStartedAutomatically = false
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -67,29 +69,25 @@ class AppOpenViewController: BaseAdViewController {
             return
         }
         
-        if appOpenAd != nil {
+        if appOpenAd?.isReady == true {
             showAlert(title: "Info", message: "App Open already loaded. Use Show App Open to display it.")
             return
         }
         
+        loadStartedAutomatically = false
         loadAppOpen()
     }
     
     private func loadAppOpen() {
 
-        if isLoading || appOpenAd != nil {
+        if isLoading {
             return
         }
 
         isLoading = true
         updateStatusUI(state: AdState.loading)
 
-        // Get ad unit ID from config manager (launch override honored in applyLaunchOverrides)
-        let adUnitId = CLXDemoConfigManager.sharedManager.currentConfig.appOpenAdUnitId
-
-        appOpenAd = cloudX.createAppOpen(adUnitId: adUnitId)
-        appOpenAd?.delegate = self
-        appOpenAd?.revenueDelegate = self
+        useAppOpen()
         
         if let appOpenAd = appOpenAd {
             appOpenAd.load()
@@ -100,14 +98,23 @@ class AppOpenViewController: BaseAdViewController {
         }
     }
     
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        // Skip cleanup when a fullscreen ad is presented on top — the ad object must
-        // stay alive to receive show/click/close delegate callbacks. On a tab switch
-        // presentedViewController is nil, so cleanup proceeds normally.
-        if presentedViewController == nil {
-            resetAdState()
+    /**
+     * Creates the screen's one app open ad on the first load and reuses it for every load after.
+     * Its ad unit comes from the config, which is fixed for the app's lifetime.
+     */
+    private func useAppOpen() {
+        if appOpenAd != nil {
+            return
         }
+        appOpenAd = cloudX.createAppOpen(adUnitId: CLXDemoConfigManager.sharedManager.currentConfig.appOpenAdUnitId)
+        appOpenAd?.delegate = self
+        appOpenAd?.revenueDelegate = self
+    }
+
+    /** Loads the next ad on the same object after the shown one is hidden or fails to show. */
+    private func reloadAfterShow() {
+        loadStartedAutomatically = true
+        loadAppOpen()
     }
     
     deinit {
@@ -175,20 +182,13 @@ class AppOpenViewController: BaseAdViewController {
             showAlert(title: "Error", message: "App Open is not ready. Please try loading again.")
         }
     }
-    
-    private func resetAdState() {
-        appOpenAd = nil
-        isLoading = false
-        showAdWhenLoaded = false
-        receivedCallbacks = []
-        updateStatusUI(state: AdState.noAd)
-    }
 }
 
 extension AppOpenViewController: CLXAppOpenDelegate, CLXAdRevenueDelegate {
     func didLoad(_ ad: CLXAd) {
         DemoAppLogger.sharedInstance.logAdEvent("✅ AppOpen didLoadAd", ad: ad)
         isLoading = false
+        loadStartedAutomatically = false
         receivedCallbacks.insert(.loaded)
         updateStatusUI(state: AdState.ready)
         // Don't auto-show - wait for user to press Show App Open button
@@ -199,11 +199,16 @@ extension AppOpenViewController: CLXAppOpenDelegate, CLXAdRevenueDelegate {
         DemoAppLogger.sharedInstance.logMessage("❌ AppOpen failed to load for ad unit '\(adUnitId)' - Error: \(error.localizedDescription)")
         isLoading = false
         updateStatusUI(state: AdState.noAd)
+        // A failed automatic reload after a show only logs: nobody pressed Load.
+        let automatic = loadStartedAutomatically
+        loadStartedAutomatically = false
+        if automatic {
+            return
+        }
         
         DispatchQueue.main.async { [weak self] in
             let errorMessage = error.localizedDescription
             self?.showAlert(title: "App Open Ad Error", message: errorMessage)
-            self?.appOpenAd = nil
         }
     }
     
@@ -217,9 +222,9 @@ extension AppOpenViewController: CLXAppOpenDelegate, CLXAdRevenueDelegate {
         updateStatusUI(state: AdState.noAd)
         
         DispatchQueue.main.async { [weak self] in
-            self?.appOpenAd = nil
             let errorMessage = error.localizedDescription
             self?.showAlert(title: "App Open Ad Error", message: errorMessage)
+            self?.reloadAfterShow()
         }
     }
     
@@ -228,10 +233,8 @@ extension AppOpenViewController: CLXAppOpenDelegate, CLXAdRevenueDelegate {
         DemoAppLogger.sharedInstance.logAdEvent("🔚 AppOpen didHideAd", ad: ad)
         
         showAdWhenLoaded = false
-        appOpenAd = nil
-        
-        // Don't auto-load - user must press Load App Open button
         updateStatusUI(state: AdState.noAd)
+        reloadAfterShow()
     }
     
     func didClick(_ ad: CLXAd) {

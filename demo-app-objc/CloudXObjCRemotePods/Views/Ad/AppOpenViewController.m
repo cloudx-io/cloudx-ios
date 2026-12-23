@@ -7,6 +7,8 @@
 @interface AppOpenViewController ()
 @property (nonatomic, strong) CLXAppOpen *appOpenAd;
 @property (nonatomic, assign) BOOL showAdWhenLoaded;
+/** YES while the current load is the automatic one after a show, which fails without an alert. */
+@property (nonatomic, assign) BOOL loadStartedAutomatically;
 @end
 
 @implementation AppOpenViewController
@@ -60,16 +62,6 @@
     // No auto-loading - user must press Load App Open button
 }
 
-- (void)viewWillDisappear:(BOOL)animated {
-    [super viewWillDisappear:animated];
-    // Skip cleanup when a fullscreen ad is presented on top — the ad object must
-    // stay alive to receive show/click/close delegate callbacks. On a tab switch
-    // presentedViewController is nil, so cleanup proceeds normally.
-    if (!self.presentedViewController) {
-        [self resetAdState];
-    }
-}
-
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
@@ -85,28 +77,25 @@
         return;
     }
 
-    if (self.appOpenAd) {
+    if (self.appOpenAd.isReady) {
         [self showAlertWithTitle:@"Info" message:@"App Open already loaded. Use Show App Open to display it."];
         return;
     }
 
+    self.loadStartedAutomatically = NO;
     [self loadAppOpen];
 }
 
 - (void)loadAppOpen {
 
-    if (self.isLoading || self.appOpenAd) {
+    if (self.isLoading) {
         return;
     }
 
     self.isLoading = YES;
     [self updateStatusUIWithState:AdStateLoading];
 
-    NSString *adUnitId = [self adUnitId];
-
-    self.appOpenAd = [[CloudXCore shared] createAppOpenWithAdUnitId:adUnitId];
-    self.appOpenAd.delegate = self;
-    self.appOpenAd.revenueDelegate = self;
+    [self ensureAppOpenAd];
 
     if (self.appOpenAd) {
         [self.appOpenAd load];
@@ -115,6 +104,25 @@
         [self updateStatusUIWithState:AdStateNoAd];
         [self showAlertWithTitle:@"Error" message:@"Failed to create app open."];
     }
+}
+
+/**
+ * Creates the screen's one app open ad on the first load and reuses it for every load after.
+ * Its ad unit comes from the config, which is fixed for the app's lifetime.
+ */
+- (void)ensureAppOpenAd {
+    if (self.appOpenAd) {
+        return;
+    }
+    self.appOpenAd = [[CloudXCore shared] createAppOpenWithAdUnitId:[self adUnitId]];
+    self.appOpenAd.delegate = self;
+    self.appOpenAd.revenueDelegate = self;
+}
+
+/** Loads the next ad on the same object after the shown one is hidden or fails to show. */
+- (void)reloadAfterShow {
+    self.loadStartedAutomatically = YES;
+    [self loadAppOpen];
 }
 
 
@@ -139,23 +147,12 @@
     }
 }
 
-- (void)resetAdState {
-    // CRITICAL: Call destroy before releasing to clean up WebViews and prevent zombie WebProcess
-    if (self.appOpenAd) {
-        [self.appOpenAd destroy];
-    }
-    self.appOpenAd = nil;
-    self.isLoading = NO;
-    self.showAdWhenLoaded = NO;
-    self.receivedCallbacks = AdCallbackEventNone;
-    [self updateStatusUIWithState:AdStateNoAd];
-}
-
 #pragma mark - CLXAppOpenDelegate
 
 - (void)didLoadAd:(CLXAd *)ad {
     [[DemoAppLogger sharedInstance] logAdEvent:@"✅ AppOpen didLoadAd" ad:ad];
     self.isLoading = NO;
+    self.loadStartedAutomatically = NO;
     self.receivedCallbacks |= AdCallbackEventLoaded;
     [self updateStatusUIWithState:AdStateReady];
 }
@@ -166,14 +163,15 @@
     self.isLoading = NO;
     [self updateStatusUIWithState:AdStateNoAd];
 
+    // A failed automatic reload after a show only logs: nobody pressed Load.
+    BOOL automatic = self.loadStartedAutomatically;
+    self.loadStartedAutomatically = NO;
+    if (automatic) {
+        return;
+    }
     dispatch_async(dispatch_get_main_queue(), ^{
         NSString *errorMessage = error ? [error detailedDemoDescription] : @"Unknown error occurred";
         [self showAlertWithTitle:@"App Open Ad Load Failed" message:errorMessage];
-        // CRITICAL: Call destroy to clean up any partial state (including WebViews)
-        if (self.appOpenAd) {
-            [self.appOpenAd destroy];
-        }
-        self.appOpenAd = nil;
     });
 }
 
@@ -188,13 +186,9 @@
     [self updateStatusUIWithState:AdStateNoAd];
 
     dispatch_async(dispatch_get_main_queue(), ^{
-        // CRITICAL: Call destroy before releasing to clean up WebViews
-        if (self.appOpenAd) {
-            [self.appOpenAd destroy];
-        }
-        self.appOpenAd = nil;
         NSString *errorMessage = error ? [error detailedDemoDescription] : @"Unknown error occurred";
         [self showAlertWithTitle:@"App Open Ad Show Failed" message:errorMessage];
+        [self reloadAfterShow];
     });
 }
 
@@ -203,15 +197,8 @@
     [[DemoAppLogger sharedInstance] logAdEvent:@"🔚 AppOpen didHideAd" ad:ad];
 
     self.showAdWhenLoaded = NO;
-
-    // CRITICAL: Call destroy to ensure full cleanup even after successful close
-    if (self.appOpenAd) {
-        [self.appOpenAd destroy];
-    }
-    self.appOpenAd = nil;
-
-    // Don't auto-load - user must press Load App Open button
     [self updateStatusUIWithState:AdStateNoAd];
+    [self reloadAfterShow];
 }
 
 - (void)didClickAd:(CLXAd *)ad {

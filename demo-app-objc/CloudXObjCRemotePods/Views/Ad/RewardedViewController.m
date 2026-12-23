@@ -8,6 +8,10 @@
 @interface RewardedViewController ()
 @property (nonatomic, strong) CLXRewarded *rewardedAd;
 @property (nonatomic, strong) UserDefaultsSettings *settings;
+/** The ad unit `rewardedAd` was created for, so a Settings change gets a new ad object. */
+@property (nonatomic, copy) NSString *heldAdUnitId;
+/** YES while the current load is the automatic one after a show, which fails without an alert. */
+@property (nonatomic, assign) BOOL loadStartedAutomatically;
 @end
 
 @implementation RewardedViewController
@@ -62,13 +66,6 @@
     // No auto-loading - user must press Load Rewarded button
 }
 
-- (void)viewWillDisappear:(BOOL)animated {
-    [super viewWillDisappear:animated];
-    if (!self.rewardedAd || self.isLoading) {
-        [self resetAdState];
-    }
-}
-
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
@@ -77,37 +74,38 @@
     return [[CLXDemoConfigManager sharedManager] currentConfig].rewardedAdUnitId;
 }
 
+/** The ad unit to load: the Settings override when set, else the config one. */
+- (NSString *)effectiveAdUnitId {
+    NSString *settingsAdUnitId = self.settings.rewardedAdUnitId;
+    return settingsAdUnitId.length > 0 ? settingsAdUnitId : [self adUnitId];
+}
+
 - (void)loadRewardedAd {
     self.receivedCallbacks = AdCallbackEventNone;
     if (self.isLoading) {
         [self showAlertWithTitle:@"Info" message:@"Rewarded ad is already loading."];
         return;
     }
-    
-    if (self.rewardedAd) {
+
+    // A ready ad for a different ad unit than Settings now names is replaced by the load below.
+    if (self.rewardedAd.isReady && [self.heldAdUnitId isEqualToString:[self effectiveAdUnitId]]) {
         [self showAlertWithTitle:@"Info" message:@"Rewarded ad already loaded. Use Show Rewarded to display it."];
         return;
     }
     
+    self.loadStartedAutomatically = NO;
     [self loadRewarded];
 }
 
 - (void)loadRewarded {
-    if (self.isLoading || self.rewardedAd) {
+    if (self.isLoading) {
         return;
     }
 
     self.isLoading = YES;
     [self updateStatusUIWithState:AdStateLoading];
 
-    NSString *adUnitId = [self adUnitId];
-    if (_settings.rewardedAdUnitId.length > 0) {
-        adUnitId = _settings.rewardedAdUnitId;
-    }
-    
-    self.rewardedAd = [[CloudXCore shared] createRewardedWithAdUnitId:adUnitId];
-    self.rewardedAd.delegate = self;
-    self.rewardedAd.revenueDelegate = self;
+    [self ensureRewardedAdForAdUnitId:[self effectiveAdUnitId]];
     
     if (self.rewardedAd) {
         [self.rewardedAd load];
@@ -118,18 +116,26 @@
     }
 }
 
-- (void)resetAdState {
-    self.rewardedAd = nil;
-    self.isLoading = NO;
-    self.receivedCallbacks = AdCallbackEventNone;
-}
-
-- (void)createRewardedAd {
-    if (self.rewardedAd) return;
-    NSString *adUnitId = [self adUnitId];
+/**
+ * Keeps the screen's one rewarded ad for as long as its ad unit stays the same, so every load
+ * after the first reuses it. Only a different ad unit from Settings destroys it and creates a
+ * new one.
+ */
+- (void)ensureRewardedAdForAdUnitId:(NSString *)adUnitId {
+    if (self.rewardedAd && [self.heldAdUnitId isEqualToString:adUnitId]) {
+        return;
+    }
+    [self.rewardedAd destroy];
     self.rewardedAd = [[CloudXCore shared] createRewardedWithAdUnitId:adUnitId];
     self.rewardedAd.delegate = self;
     self.rewardedAd.revenueDelegate = self;
+    self.heldAdUnitId = self.rewardedAd ? adUnitId : nil;
+}
+
+/** Loads the next ad on the same object after the shown one is hidden or fails to show. */
+- (void)reloadAfterShow {
+    self.loadStartedAutomatically = YES;
+    [self loadRewarded];
 }
 
 - (void)showRewardedAd {
@@ -145,21 +151,8 @@
         return;
     }
     
-    // If no ad instance or not ready, create a new one
-    if (!self.rewardedAd) {
-        [self createRewardedAd];
-    }
-    
-    if (!self.rewardedAd) {
-        [self showAlertWithTitle:@"Error" message:@"Failed to create Rewarded ad."];
-        return;
-    }
-    
-    // If we have an ad but it's not ready, start loading
-    if (!self.rewardedAd.isReady) {
-        self.isLoading = YES;
-        [self.rewardedAd load];
-    }
+    self.loadStartedAutomatically = NO;
+    [self loadRewarded];
 }
 
 #pragma mark - CLXRewardedDelegate
@@ -167,6 +160,7 @@
 - (void)didLoadAd:(CLXAd *)ad {
     [[DemoAppLogger sharedInstance] logAdEvent:@"✅ Rewarded didLoadAd" ad:ad];
     self.isLoading = NO;
+    self.loadStartedAutomatically = NO;
     [self updateStatusUIWithState:AdStateReady];
     // Do NOT show the ad here!
 }
@@ -176,11 +170,15 @@
     self.isLoading = NO;
     [self updateStatusUIWithState:AdStateNoAd];
     
+    // A failed automatic reload after a show only logs: nobody pressed Load.
+    BOOL automatic = self.loadStartedAutomatically;
+    self.loadStartedAutomatically = NO;
+    if (automatic) {
+        return;
+    }
     dispatch_async(dispatch_get_main_queue(), ^{
         NSString *errorMessage = error ? [error detailedDemoDescription] : @"Unknown error occurred";
         [self showAlertWithTitle:@"Rewarded Ad Load Failed" message:errorMessage];
-        
-        self.rewardedAd = nil;
     });
 }
 
@@ -194,17 +192,17 @@
     [self updateStatusUIWithState:AdStateNoAd];
     
     dispatch_async(dispatch_get_main_queue(), ^{
-        self.rewardedAd = nil;
         NSString *errorMessage = error ? [error detailedDemoDescription] : @"Unknown error occurred";
         [self showAlertWithTitle:@"Rewarded Ad Show Failed" message:errorMessage];
+        [self reloadAfterShow];
     });
 }
 
 - (void)didHideAd:(CLXAd *)ad {
     self.receivedCallbacks |= AdCallbackEventHidden;
     [[DemoAppLogger sharedInstance] logAdEvent:@"🔚 Rewarded didHideAd" ad:ad];
-    self.rewardedAd = nil;
     [self updateStatusUIWithState:AdStateNoAd];
+    [self reloadAfterShow];
 }
 
 - (void)didClickAd:(CLXAd *)ad {
